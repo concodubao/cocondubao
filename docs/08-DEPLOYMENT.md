@@ -63,8 +63,9 @@ inside each package (see §6).
 1. **Supabase** — create a project. Note the project ref, `SUPABASE_URL`, the
    **service-role** key, and the **anon** key (Settings → API). Enable the `pgvector`
    extension (it ships with Supabase; the base migration also enables it).
-2. **Storage** — create a **public** bucket named `images` (used for pest photos,
-   community images, and notification illustrations).
+2. **Storage** — create a public bucket named `images` for community posts and notification
+   illustrations. Migration `20261121010000_chat_submissions.sql` creates the private
+   `chat-photos` bucket for photos submitted with questions.
 3. **Google Gemini** — create an API key (`GOOGLE_API_KEY`). Free tier quota is low; for
    production, consider enabling billing (the definitive fix for 429s).
 4. **VAPID keys** (Web Push) — generate once:
@@ -103,6 +104,20 @@ Deploy `20261121000000_engineer_answer_message.sql` and the matching backend tog
 Apply the migration immediately before switching traffic to the updated API. It adds
 a second relationship between queue items and chat messages. The updated API selects
 the question relationship explicitly and uses the new database function to save replies.
+
+Apply `20261121010000_chat_submissions.sql` before deploying the chat retry and private-photo
+release. Deploy the backend before the frontend so that every server understands submission
+IDs and returns queue IDs. Once the old backend instances have stopped accepting uploads,
+run the inventory from `backend/` with the target project's environment:
+
+```bash
+node scripts/migrate_chat_photos.js
+```
+
+If it finds legacy photos, run `node scripts/migrate_chat_photos.js --apply`. It copies each
+photo, compares both files by SHA-256, updates matching chat records, then removes the public
+original. A failed run can be resumed with the same command. Run the inventory again and
+confirm `found: 0`. Existing public links can work until migration and cache expiry.
 
 > **Soft-degrade:** the API is written to return an "unavailable" flag instead of `500`
 > when a not-yet-applied table is queried, so a deploy that precedes a manual migration

@@ -14,6 +14,11 @@ const optOutKey = (userId) => `cocon-push-optout:${userId}`
 
 export async function clearApiCache() {
   try {
+    for (const key of Object.keys(sessionStorage)) {
+      if (key.startsWith('cocon-chat-pending:')) sessionStorage.removeItem(key)
+    }
+  } catch { /* storage unavailable */ }
+  try {
     if (typeof caches !== 'undefined') await caches.delete(API_CACHE)
   } catch { /* trình duyệt không hỗ trợ Cache Storage */ }
 }

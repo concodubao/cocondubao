@@ -12,7 +12,7 @@ export default function AIResult() {
   const { user } = useAuthStore()
   const { speak, stop, isSpeaking, isSupported } = useTTS()
 
-  const { answer, confidence, source, sessionId, messageId, engineerQueued } = location.state || {}
+  const { answer, confidence, source, sessionId, messageId, queueId, engineerQueued } = location.state || {}
 
   const [reported,   setReported]   = useState(false)
   const [showReport, setShowReport] = useState(false)
@@ -20,7 +20,7 @@ export default function AIResult() {
   const [saved,      setSaved]      = useState(false)
 
   if (!answer && !engineerQueued) return <Navigate to="/chat" replace />
-  if (engineerQueued) return <Navigate to="/chat/waiting" state={{ sessionId, messageId }} replace />
+  if (engineerQueued) return <Navigate to="/chat/waiting" state={{ sessionId, queueId }} replace />
 
   const confidencePct = Math.round((confidence || 0) * 100)
   const isHighConf    = confidence >= 0.85

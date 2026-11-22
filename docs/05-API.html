@@ -756,6 +756,9 @@ text RAG.</p>
 <li><strong>200:</strong> <code>{ &quot;answer&quot;, &quot;confidence&quot;, &quot;source&quot;: &quot;vision&quot;|&quot;vision_low_conf&quot;|&quot;rag&quot;, &quot;sessionId&quot;, &quot;imageUrl&quot;, &quot;engineerQueued&quot;, &quot;needEngineer&quot;, &quot;messageId&quot; }</code></li>
 <li><strong>Errors:</strong> <code>400</code> non-image · <code>403</code> not owner · <code>429</code> quota</li>
 </ul>
+<p>Both question endpoints accept an optional UUID <code>requestId</code>. Retry with the same ID, session, crop, text and photo to retrieve the saved result. Reusing an ID for different content returns 409. An escalated response includes <code>queueId</code>. Authorized chat and engineer responses return photo links valid for ten minutes.</p>
+<h3>GET <code>/chat/handoffs/:id</code> · auth</h3>
+<p>The owner of the question can read <code>status</code>, <code>sessionId</code> and <code>answerMessageId</code>. An absent or inaccessible handoff returns 404. On resolution, open the chat with <code>GET /chat/messages/:sessionId?answerMessageId=&lt;uuid&gt;</code> to include the linked reply.</p>
 <h3>POST <code>/chat/stt-fallback</code> · auth · multipart</h3>
 <p>Server-side speech-to-text (iOS Safari fallback). Uses <code>gemini-2.5-flash-lite</code>.</p>
 <ul>

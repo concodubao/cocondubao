@@ -1,3 +1,5 @@
+import { createHash, randomUUID } from 'node:crypto'
+import { CHAT_PHOTOS, isExistingObject, signChatPhotos } from '../services/chatPhotos.js'
 import express  from 'express'
 import multer   from 'multer'
 import sharp    from 'sharp'
@@ -64,41 +66,6 @@ async function isOwnSession(sessionId, userId) {
   return !!data
 }
 
-// ─── Hàm nội bộ: tạo/lấy session ────────────────────────────────────────────
-async function getOrCreateSession(userId, cropType, sessionId) {
-  if (sessionId) return sessionId
-
-  const { data, error } = await supabase
-    .from('chat_sessions')
-    .insert({ user_id: userId, crop_type: cropType, status: 'active' })
-    .select('id')
-    .single()
-
-  if (error) throw error
-  return data.id
-}
-
-// ─── Helper: lưu câu trả lời (assistant/system) ─────────────────────────────
-// DB cũ có CHECK messages_source_check chỉ nhận 'rag'|'llm'|'engineer', trong khi
-// pipeline trả cả 'faq', 'qa_direct', 'rag_low_conf', 'vision*', và hậu tố '_cached'/
-// '_dbcached'/'_semcached'. Trước đây lỗi insert bị bỏ qua → câu trả lời KHÔNG được lưu
-// (mất khỏi lịch sử; "Hỏi lại kỹ sư"/"Báo lỗi"/"Lưu" hỏng vì không có messageId).
-// Migration 20261113000000 gỡ CHECK; tới khi áp xong thì vi phạm CHECK (23514) → lưu
-// lại với source = null để câu trả lời vẫn còn.
-export async function insertAnswerMessage(row) {
-  const first = await supabase.from('messages').insert(row).select('id').single()
-  if (!first.error) return first.data
-  if (first.error.code === '23514' && row.source != null) {
-    console.warn(`[CHAT] messages.source "${row.source}" bị CHECK chặn → lưu với source=null (cần áp migration 20261113000000)`)
-    const retry = await supabase.from('messages').insert({ ...row, source: null }).select('id').single()
-    if (!retry.error) return retry.data
-    console.error('[CHAT] lưu câu trả lời thất bại (lần 2):', retry.error.message)
-    return null
-  }
-  console.error('[CHAT] lưu câu trả lời thất bại:', first.error.message)
-  return null
-}
-
 // ─── Helper: lấy lịch sử hội thoại gần nhất trong session ───────────────────
 async function getRecentHistory(sessionId, limit = 10) {
   if (!sessionId) return []
@@ -131,24 +98,39 @@ async function enqueueForEngineer(messageId, pushTitle, question) {
   return true
 }
 
-async function saveChatAnswer(result, sessionId, userMessageId, question, hasImage = false) {
-  let content = result.answer
-  let engineerQueued = false
-  if (result.needEngineer) {
-    const title = hasImage ? 'Nông dân gửi ảnh sâu bệnh cần tư vấn' : 'Có câu hỏi mới từ nông dân'
-    engineerQueued = await enqueueForEngineer(userMessageId, title, question)
-    content = engineerQueued
-      ? 'Câu hỏi của bạn đã được chuyển cho kỹ sư nông nghiệp. Kỹ sư sẽ trả lời trong vòng 24 giờ.'
-      : 'Chưa gửi được câu hỏi cho kỹ sư. Bạn vui lòng thử gửi lại.'
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+async function prepareSubmission(req, question, crop, image) {
+  const id = req.body.requestId ?? randomUUID()
+  if (typeof id !== 'string' || !uuidPattern.test(id)) throw Object.assign(new Error('Mã gửi không hợp lệ.'), { status: 400 })
+  const hash = createHash('sha256').update(JSON.stringify([req.path, req.body.sessionId || null, crop, question]))
+  if (image) hash.update(image)
+  const fingerprint = hash.digest('hex')
+  let response = null
+  if (req.body.requestId) {
+    const { data, error } = await supabase.from('chat_submissions').select('fingerprint,response')
+      .eq('user_id', req.user.userId).eq('request_id', id).maybeSingle()
+    if (error) throw error
+    if (data && data.fingerprint !== fingerprint) throw Object.assign(new Error('Nội dung gửi lại đã thay đổi.'), { status: 409 })
+    response = data?.response
   }
-  const answerMsg = await insertAnswerMessage({
-    session_id: sessionId,
-    role: result.needEngineer ? 'system' : 'assistant',
-    content,
-    confidence: result.confidence,
-    source: result.source,
+  return { id, fingerprint, response }
+}
+
+async function saveSubmission(req, submission, question, crop, image, result) {
+  const { answer, confidence, source, needEngineer } = result
+  const { data, error } = await supabase.rpc('save_chat_submission', {
+    p_user: req.user.userId, p_request: submission.id, p_fingerprint: submission.fingerprint,
+    p_session: req.body.sessionId || null, p_crop: crop, p_question: question, p_image: image,
+    p_result: { answer, confidence, source, needEngineer: !!needEngineer },
   })
-  return { answerMsg, engineerQueued }
+  if (error?.code === 'PT409') throw Object.assign(new Error('Nội dung gửi lại đã thay đổi.'), { status: 409 })
+  if (error) throw error
+  if (data.created && data.response.engineerQueued) {
+    notifyEngineer(image ? 'Nông dân gửi ảnh sâu bệnh cần tư vấn' : 'Có câu hỏi mới từ nông dân', question.slice(0, 100))
+      .catch(err => console.warn('[PUSH]', err.message))
+  }
+  return data.response
 }
 
 // ─── POST /chat/ask — hỏi bằng text ─────────────────────────────────────────
@@ -190,35 +172,14 @@ router.post('/ask', verifyJWT, async (req, res) => {
       return res.status(403).json({ error: 'Không có quyền với phiên chat này.' })
     }
 
-    // Lấy lịch sử để AI nhớ ngữ cảnh
+    const question = text.trim()
+    const submission = await prepareSubmission(req, question, cropType)
+    if (submission.response) return res.json(submission.response)
     const history = await getRecentHistory(sessionId)
-    const result = await askRAG(text.trim(), cropType, history)
-
-    const sid = await getOrCreateSession(userId, cropType, sessionId)
-
-    // Lưu câu hỏi của nông dân — PHẢI check lỗi: queue kỹ sư liên kết tới message
-    // này, nếu insert thất bại mà bỏ qua thì câu trả lời vẫn ghi nhưng không vào
-    // được hàng đợi → nông dân thấy "đã chuyển kỹ sư" mà thực ra không có gì.
-    const { data: userMsg, error: userMsgErr } = await supabase.from('messages').insert({
-      session_id: sid,
-      role:       'user',
-      content:    text.trim(),
-    }).select('id').single()
-    if (userMsgErr || !userMsg) throw userMsgErr || new Error('Không lưu được câu hỏi.')
-
-    const { answerMsg, engineerQueued } = await saveChatAnswer(result, sid, userMsg.id, text.trim())
-
-    res.json({
-      answer:        result.answer,
-      confidence:    result.confidence,
-      source:        result.source,
-      sessionId:     sid,
-      engineerQueued,
-      needEngineer:  result.needEngineer,
-      messageId:     answerMsg?.id,
-    })
-
+    const result = await askRAG(question, cropType, history)
+    res.json(await saveSubmission(req, submission, question, cropType, null, result))
   } catch (err) {
+    if (err.status === 400 || err.status === 409) return res.status(err.status).json({ error: err.message })
     console.error('[CHAT] /ask error:', err)
     if (isRateLimit(err)) return res.status(429).json({ error: RATE_LIMIT_MSG })
     res.status(500).json({ error: 'Cò Con đang bận, bạn thử lại sau nhé.' })
@@ -282,7 +243,14 @@ router.post('/ask-with-image', verifyJWT, upload.single('image'), async (req, re
       return res.status(403).json({ error: 'Không có quyền với phiên chat này.' })
     }
 
-    let imageUrl    = null
+    const question = text?.trim() || 'Cây bị bệnh gì vậy?'
+    const submission = await prepareSubmission(req, question, cropType, req.file?.buffer)
+    const imagePath = req.file ? `pest-images/${userId}/${submission.id}-${submission.fingerprint}.jpg` : null
+    const photo = { image_url: imagePath }
+    if (submission.response) {
+      await signChatPhotos([photo])
+      return res.json({ ...submission.response, imageUrl: photo.image_url })
+    }
     let imageBuffer = null
 
     if (req.file) {
@@ -301,18 +269,13 @@ router.post('/ask-with-image', verifyJWT, upload.single('image'), async (req, re
           .toBuffer()
       }
 
-      const fileName = `pest-images/${userId}/${Date.now()}.jpg`
+
       const { error: uploadError } = await supabase.storage
-        .from('images')
-        .upload(fileName, imageBuffer, { contentType: 'image/jpeg', upsert: false })
+        .from(CHAT_PHOTOS)
+        .upload(imagePath, imageBuffer, { contentType: 'image/jpeg', cacheControl: '0', upsert: false })
 
-      if (uploadError) throw uploadError
-
-      const { data } = supabase.storage.from('images').getPublicUrl(fileName)
-      imageUrl = data.publicUrl
+      if (uploadError && !isExistingObject(uploadError)) throw uploadError
     }
-
-    const question = text?.trim() || 'Cây bị bệnh gì vậy?'
 
     let result
 
@@ -343,37 +306,18 @@ router.post('/ask-with-image', verifyJWT, upload.single('image'), async (req, re
 
     // Fallback sang RAG nếu Vision thất bại hoặc không có ảnh
     if (!result) {
-      const questionWithNote = imageUrl
+      const questionWithNote = imagePath
         ? `[Nông dân gửi ảnh sâu bệnh kèm theo] ${question}`
         : question
       const history = await getRecentHistory(sessionId)
       result = await askRAG(questionWithNote, cropType, history)
     }
 
-    const sid = await getOrCreateSession(userId, cropType, sessionId)
-
-    const { data: userMsg, error: userMsgErr } = await supabase.from('messages').insert({
-      session_id: sid,
-      role:       'user',
-      content:    question,
-      image_url:  imageUrl,
-    }).select('id').single()
-    if (userMsgErr || !userMsg) throw userMsgErr || new Error('Không lưu được câu hỏi.')
-
-    const { answerMsg, engineerQueued } = await saveChatAnswer(result, sid, userMsg.id, question, !!imageUrl)
-
-    res.json({
-      answer:         result.answer,
-      confidence:     result.confidence,
-      source:         result.source,
-      sessionId:      sid,
-      imageUrl,
-      engineerQueued,
-      needEngineer:   result.needEngineer,
-      messageId:      answerMsg?.id,
-    })
-
+    const response = await saveSubmission(req, submission, question, cropType, imagePath, result)
+    await signChatPhotos([photo])
+    res.json({ ...response, imageUrl: photo.image_url })
   } catch (err) {
+    if (err.status === 400 || err.status === 409) return res.status(err.status).json({ error: err.message })
     console.error('[CHAT] /ask-with-image error:', err)
     if (isRateLimit(err)) return res.status(429).json({ error: RATE_LIMIT_MSG })
     res.status(500).json({ error: 'Không xử lý được ảnh. Thử lại sau nhé.' })
@@ -699,6 +643,16 @@ router.get('/sessions/:userId', verifyJWT, async (req, res) => {
   res.json({ sessions })
 })
 
+// A farmer may poll only a handoff for their own question.
+router.get('/handoffs/:id', verifyJWT, async (req, res) => {
+  const { data, error } = await supabase.from('engineer_queue')
+    .select('status,answer_message_id,messages!engineer_queue_message_id_fkey!inner(session_id,chat_sessions!inner(user_id))')
+    .eq('id', req.params.id).eq('messages.chat_sessions.user_id', req.user.userId).maybeSingle()
+  if (error) return fail500(res, error, 'CHAT handoff')
+  if (!data) return res.status(404).json({ error: 'Câu hỏi không còn trong hàng đợi.' })
+  res.set('Cache-Control', 'no-store').json({ status: data.status, sessionId: data.messages.session_id, answerMessageId: data.answer_message_id })
+})
+
 // ─── GET /chat/messages/:sessionId — tin nhắn trong 1 session ─────────────────
 router.get('/messages/:sessionId', verifyJWT, async (req, res) => {
   const sessionId = req.params.sessionId
@@ -731,13 +685,18 @@ router.get('/messages/:sessionId', verifyJWT, async (req, res) => {
     }
   }
 
-  const { data, error } = await supabase
-    .from('messages')
-    .select('*')
-    .eq('session_id', sessionId)
-    .order('created_at', { ascending: true })
-
+  const { data, error } = await supabase.from('messages').select('*').eq('session_id', sessionId)
+    .order('created_at', { ascending: false }).order('id', { ascending: false })
   if (error) return fail500(res, error, 'CHAT messages')
+  data.reverse()
+  const focus = req.query.answerMessageId
+  if (focus && !data.some(message => message.id === focus)) {
+    const { data: target, error: targetError } = await supabase.from('messages').select('*')
+      .eq('session_id', sessionId).eq('id', focus).eq('role', 'engineer').maybeSingle()
+    if (targetError) return fail500(res, targetError, 'CHAT reply')
+    if (target) data.unshift(target)
+  }
+  await signChatPhotos(data || [])
   res.json({ messages: data })
 })
 

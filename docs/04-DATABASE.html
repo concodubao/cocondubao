@@ -510,7 +510,7 @@ the log survives without joins — no enforced FKs.</p>
 <td>nullable</td>
 <td>—</td>
 <td>—</td>
-<td>Pest photo public URL (nulled when image purged)</td>
+<td>Private photo path, or legacy public URL until migrated</td>
 </tr>
 <tr>
 <td><code>confidence</code></td>
@@ -538,7 +538,7 @@ the log survives without joins — no enforced FKs.</p>
 </tr>
 </tbody></table>
 <blockquote>
-<p>The 2026-11-13 migration drops the old <code>messages_source_check</code>; sources such as <code>faq</code>, <code>qa_direct</code>, <code>vision</code>, <code>rag_low_conf</code> and cache suffixes can be stored. Before migration, the backend retries a CHECK violation with <code>source=null</code> to preserve the answer.</p>
+<p>The 2026-11-13 migration drops the old <code>messages_source_check</code> so sources such as <code>faq</code>, <code>qa_direct</code>, <code>vision</code>, <code>rag_low_conf</code> and cache suffixes can be stored.</p>
 </blockquote>
 <h3>4.4 <code>engineer_queue</code></h3>
 <p>Questions escalated to human agronomists. RLS enabled, no policy (service-role only).</p>
@@ -1815,10 +1815,10 @@ Realtime (see ADR-10 in <a href="03-ARCHITECTURE.md">03-ARCHITECTURE</a>).</p>
 </tr>
 </thead>
 <tbody><tr>
-<td><code>images</code></td>
-<td><code>pest-images/&lt;userId&gt;/&lt;ts&gt;.jpg</code></td>
-<td>Chat pest photos</td>
-<td>Auto-deleted after 30 days (<code>storageCleanup.js</code>); <code>messages.image_url</code> nulled</td>
+<td><code>chat-photos</code></td>
+<td><code>pest-images/&lt;userId&gt;/&lt;file&gt;.jpg</code></td>
+<td>Private chat photos</td>
+<td>Ten-minute signed links, 30-day cleanup</td>
 </tr>
 <tr>
 <td><code>images</code></td>
@@ -1833,7 +1833,7 @@ Realtime (see ADR-10 in <a href="03-ARCHITECTURE.md">03-ARCHITECTURE</a>).</p>
 <td>Kept</td>
 </tr>
 </tbody></table>
-<p>Public-read bucket; object paths use UUIDs/timestamps (hard to guess). All images are
+<p>The <code>images</code> bucket serves public media. The API signs private links after checking access. Images are
 re-encoded by <code>sharp</code> on upload (resize + strip metadata).</p>
 <hr>
 <h2>10. Referential integrity &amp; deletion behavior</h2>
@@ -1911,6 +1911,7 @@ then committed. Files in <code>supabase/migrations/</code>:</p>
 <tr><td>20261025000000</td><td><code>security_hardening.sql</code></td><td>Token revocation timestamp, removal of client policies, write and RPC privilege restrictions</td></tr>
 <tr><td>20261113000000</td><td><code>messages_source_check.sql</code></td><td>Remove obsolete <code>messages.source</code> constraint</td></tr>
 <tr><td>20261121000000</td><td><code>engineer_answer_message.sql</code></td><td>Link engineer replies to queue items and save both in one transaction</td></tr>
+<tr><td>20261121010000</td><td><code>chat_submissions.sql</code></td><td>Private chat photos, per-user request IDs, atomic chat and handoff writes</td></tr>
 </tbody></table>
 <blockquote>
 <p>When adding a migration: create the file in <code>supabase/migrations/</code>, apply by hand with

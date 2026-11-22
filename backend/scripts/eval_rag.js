@@ -100,7 +100,8 @@ async function run() {
     }
 
     const behavior   = actualBehavior(result)
-    const behaviorOK = !c.expectBehavior || c.expectBehavior === 'any' || c.expectBehavior === behavior
+    const expected = [c.expectBehavior || 'any'].flat()
+    const behaviorOK = expected.includes('any') || expected.includes(behavior)
     const answerText = result.answer || ''
 
     const kwExpected = c.expectKeywords || []

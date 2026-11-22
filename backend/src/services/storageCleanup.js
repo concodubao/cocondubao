@@ -5,8 +5,8 @@
 // (giống notifications/weatherAlerts). Scale nhiều replica thì cần leader-election.
 
 import { supabase } from './supabase.js'
+import { CHAT_PHOTOS } from './chatPhotos.js'
 
-const BUCKET       = 'images'
 const FOLDER       = 'pest-images'
 const MAX_AGE_DAYS = 30
 const MAX_AGE_MS   = MAX_AGE_DAYS * 24 * 60 * 60 * 1000
@@ -17,20 +17,19 @@ export async function cleanupOldPestImages() {
     const cutoff = Date.now() - MAX_AGE_MS
 
     // Liệt kê các thư mục con theo userId dưới pest-images/ (folder có id=null)
-    const { data: folders, error: fErr } = await supabase.storage.from(BUCKET).list(FOLDER, { limit: PAGE })
+    const { data: folders, error: fErr } = await supabase.storage.from(CHAT_PHOTOS).list(FOLDER, { limit: PAGE })
     if (fErr) { console.warn('[CLEANUP] list pest-images lỗi:', fErr.message); return 0 }
 
     const toRemove = []
     for (const f of folders || []) {
       if (f.id !== null || f.name.startsWith('.')) continue   // chỉ duyệt thư mục user
       const prefix = `${FOLDER}/${f.name}`
-      const { data: files } = await supabase.storage.from(BUCKET).list(prefix, { limit: PAGE })
+      const { data: files } = await supabase.storage.from(CHAT_PHOTOS).list(prefix, { limit: PAGE })
       for (const file of files || []) {
         if (file.id === null || file.name.startsWith('.')) continue
         const created  = file.created_at ? new Date(file.created_at).getTime() : null
-        // Fallback: tên file là Date.now() (pest-images/<uid>/<ts>.jpg)
-        const tsInName = parseInt(file.name, 10)
-        const age = created ?? (Number.isFinite(tsInName) ? tsInName : null)
+        // A legacy photo retains its original timestamp when copied to the private bucket.
+        const age = /^\d{13}\.jpg$/.test(file.name) ? Number(file.name.slice(0, 13)) : created
         if (age !== null && age < cutoff) toRemove.push(`${prefix}/${file.name}`)
       }
     }
@@ -41,19 +40,11 @@ export async function cleanupOldPestImages() {
     let removed = 0
     for (let i = 0; i < toRemove.length; i += 100) {
       const batch = toRemove.slice(i, i + 100)
-      const { error } = await supabase.storage.from(BUCKET).remove(batch)
+      const { error } = await supabase.storage.from(CHAT_PHOTOS).remove(batch)
       if (error) { console.warn('[CLEANUP] remove lỗi:', error.message); continue }
       removed += batch.length
-    }
-
-    // Null image_url ở message tương ứng để khỏi hiện ảnh vỡ (best-effort)
-    try {
-      const urls = toRemove.map(p => supabase.storage.from(BUCKET).getPublicUrl(p).data.publicUrl)
-      for (let i = 0; i < urls.length; i += 100) {
-        await supabase.from('messages').update({ image_url: null }).in('image_url', urls.slice(i, i + 100))
-      }
-    } catch (e) {
-      console.warn('[CLEANUP] null image_url lỗi:', e.message)
+      const { error: updateError } = await supabase.from('messages').update({ image_url: null }).in('image_url', batch)
+      if (updateError) console.warn('[CLEANUP] null image_url:', updateError.message)
     }
 
     console.log(`[CLEANUP] đã xóa ${removed} ảnh sâu bệnh > ${MAX_AGE_DAYS} ngày`)

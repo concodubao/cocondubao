@@ -8,6 +8,22 @@
 // ⚠️ Trước đây các handler này nằm trong public/sw.js → bị workbox ghi đè khi build
 //    → production không hiện thông báo đẩy. Đặt riêng + importScripts để có hiệu lực.
 
+// Remove private chat data cached by earlier versions of the service worker.
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    for (const name of ['image-cache', 'api-cache']) {
+      if (!(await caches.has(name))) continue
+      const cache = await caches.open(name)
+      for (const request of await cache.keys()) {
+        const path = new URL(request.url).pathname
+        if (path.includes('/pest-images/') || /\/(chat\/messages|engineer\/queue|engineer\/history)(\/|$)/.test(path)) {
+          await cache.delete(request)
+        }
+      }
+    }
+  })())
+})
+
 self.addEventListener('push', (event) => {
   const data = event.data?.json() || {}
   const options = {

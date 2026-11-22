@@ -254,6 +254,13 @@ export default function ChatMain() {
 
   const bottomRef   = useRef(null)
   const textareaRef = useRef(null)
+  const pendingKey = `cocon-chat-pending:${user?.id}:${location.state?.sessionId || 'new'}`
+  const [failed, setFailed] = useState(() => {
+    try { return JSON.parse(sessionStorage.getItem(pendingKey)) } catch { return null }
+  })
+  const sending = useRef(false)
+  const focusReply = location.state?.answerMessageId
+  const lastFocused = useRef(null)
 
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { if (!isSpeaking) setSpeakingMsgId(null) }, [isSpeaking])
@@ -263,7 +270,7 @@ export default function ChatMain() {
     if (!sid) return
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoadingHist(true)
-    chatAPI.getMessages(sid)
+    chatAPI.getMessages(sid, focusReply)
       .then(res => {
         const msgs = (res.data.messages || []).map(m => ({
           id:         m.id,
@@ -278,9 +285,17 @@ export default function ChatMain() {
       })
       .catch(err => console.warn('[ChatMain] load history failed:', err.message))
       .finally(() => setLoadingHist(false))
-  }, [location.state?.sessionId])
+  }, [location.state?.sessionId, focusReply])
 
-  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages, loading])
+  useEffect(() => {
+    const target = focusReply !== lastFocused.current && document.getElementById('message-' + focusReply)
+    if (target) {
+      lastFocused.current = focusReply
+      target.scrollIntoView({ block: 'center' })
+    } else {
+      bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    }
+  }, [messages, loading, focusReply])
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { if (transcript) setInputText(transcript) }, [transcript])
 
@@ -295,23 +310,23 @@ export default function ChatMain() {
     else { speak(content); setSpeakingMsgId(msgId) }
   }
 
-  const handleSend = useCallback(async (text = inputText) => {
+  const handleSend = useCallback(async (text = inputText, retry = null) => {
     const q = text.trim()
-    if (!q || loading) return
+    if (!q || sending.current || (failed && !retry)) return
+    sending.current = true
+    const submission = retry || { requestId: crypto.randomUUID(), text: q, sessionId, cropType: activeCrop }
+    try { sessionStorage.setItem(pendingKey, JSON.stringify(submission)) } catch { /* storage unavailable */ }
 
-    const userMsg = { id: Date.now(), role: 'user', content: q, created_at: new Date().toISOString() }
-    setMessages(prev => [...prev, userMsg])
-    setInputText('')
+    const userMsg = { id: submission.requestId, role: 'user', content: q, created_at: new Date().toISOString() }
+    setMessages(prev => [...prev.filter(m => m.id !== submission.requestId), userMsg])
+    if (!retry) setInputText('')
     resetTranscript()
     setLoading(true)
 
     try {
-      const res = await chatAPI.ask({
-        text:     q,
-        userId:   user?.id,
-        cropType: activeCrop,
-        sessionId,
-      })
+      const res = await chatAPI.ask(submission)
+      setFailed(null)
+      try { sessionStorage.removeItem(pendingKey) } catch { /* storage unavailable */ }
       if (!sessionId) setSessionId(res.data.sessionId)
       if (res.data.needEngineer) {
         // engineerQueued=false: backend KHÔNG đưa được câu hỏi vào hàng đợi. Trước đây vẫn
@@ -323,30 +338,36 @@ export default function ChatMain() {
           }])
           return
         }
-        navigate('/chat/waiting', { state: { sessionId: res.data.sessionId, messageId: res.data.messageId } })
+        navigate('/chat/waiting', { state: { sessionId: res.data.sessionId, queueId: res.data.queueId } })
         return
       }
-      setMessages(prev => [...prev, {
+      const answer = {
         id:         res.data.messageId || Date.now() + 1,
         role:       'assistant',
         content:    res.data.answer,
         confidence: res.data.confidence,
         source:     res.data.source,
         created_at: new Date().toISOString(),
-      }])
+      }
+      setMessages(prev => {
+        // A reload may have already fetched the committed turn from history.
+        if (retry && prev.some(m => m.id === answer.id)) {
+          return prev.filter(m => m.id !== submission.requestId)
+        }
+        return [...prev, answer]
+      })
     } catch (err) {
       const msg = err.response?.data?.error
         || (err.code === 'ECONNABORTED'
           ? 'Cò Con xử lý hơi lâu, bạn thử gửi lại sau chút nhé.'
           : 'Mạng đang yếu, bạn thử gửi lại nhé.')
-      setMessages(prev => [...prev, {
-        id: Date.now() + 1, role: 'system',
-        content: msg, created_at: new Date().toISOString(),
-      }])
+      setFailed(submission)
+      toast.error(msg)
     } finally {
+      sending.current = false
       setLoading(false)
     }
-  }, [inputText, loading, activeCrop, sessionId, user, navigate, resetTranscript])
+  }, [inputText, failed, pendingKey, activeCrop, sessionId, navigate, resetTranscript])
 
   async function handleReport(messageId, errorType) {
     try {
@@ -451,15 +472,14 @@ export default function ChatMain() {
         )}
 
         {messages.map(msg => (
-          <MessageBubble
-            key={msg.id}
+          <div key={msg.id} id={'message-' + msg.id}><MessageBubble
             msg={msg}
             onReport={id => setShowReport(id)}
             onSpeak={handleSpeak}
             onEscalate={handleEscalate}
             escalated={escalatedIds.has(msg.id)}
             speakingMsgId={speakingMsgId}
-          />
+          /></div>
         ))}
 
         {loading && <TypingIndicator />}
@@ -470,6 +490,14 @@ export default function ChatMain() {
       <footer className="px-3 py-2.5 bg-white border-t border-[#f1f5f9]
                          shadow-[0_-1px_8px_rgba(0,0,0,0.04)] sticky bottom-0"
               style={{ paddingBottom: 'max(10px, env(safe-area-inset-bottom))' }}>
+        {failed && <div className="mb-2 rounded-xl bg-amber-50 p-3" role="status">
+          <p>Chưa nhận được phản hồi cho câu “{failed.text}”.</p>
+          <button disabled={loading} className="mr-4 py-2 font-bold" onClick={() => handleSend(failed.text, failed)}>Gửi lại</button>
+          <button disabled={loading} onClick={() => {
+            setFailed(null)
+            try { sessionStorage.removeItem(pendingKey) } catch { /* storage unavailable */ }
+          }}>Bỏ qua</button>
+        </div>}
         {sttError && (
           <p className="text-[12px] text-[#ba1a1a] text-center mb-1.5">{sttError}</p>
         )}
@@ -518,7 +546,7 @@ export default function ChatMain() {
           </button>
           <button
             onClick={() => handleSend()}
-            disabled={!inputText.trim() || loading}
+            disabled={!inputText.trim() || loading || !!failed}
             aria-label="Gửi câu hỏi"
             className="w-11 h-11 rounded-full bg-gradient-to-br from-[#6b3410] to-[#4B230A]
                        flex items-center justify-center flex-shrink-0

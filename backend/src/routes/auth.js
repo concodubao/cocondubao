@@ -382,13 +382,13 @@ router.delete('/account', verifyJWT, async (req, res) => {
 
     // Xóa ảnh nông dân đã tải lên (sâu bệnh + cộng đồng) để không còn truy cập
     // được qua URL cũ và khỏi rác bucket. Best-effort — lỗi không chặn xóa account.
-    for (const folder of [`pest-images/${req.user.userId}`, `community/${req.user.userId}`]) {
+    for (const [bucket, folder] of [['images', 'community'], ['images', 'pest-images'], ['chat-photos', 'pest-images']]) {
       try {
         // list() mặc định chỉ 100 file → lặp tới khi hết (tối đa 2000 file/thư mục)
         for (let round = 0; round < 20; round++) {
-          const { data: files } = await supabase.storage.from('images').list(folder, { limit: 100 })
+          const { data: files } = await supabase.storage.from(bucket).list(`${folder}/${req.user.userId}`, { limit: 100 })
           if (!files?.length) break
-          await supabase.storage.from('images').remove(files.map(f => `${folder}/${f.name}`))
+          await supabase.storage.from(bucket).remove(files.map(f => `${folder}/${req.user.userId}/${f.name}`))
           if (files.length < 100) break
         }
       } catch (e) {

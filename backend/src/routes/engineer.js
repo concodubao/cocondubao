@@ -1,3 +1,4 @@
+import { signChatPhotos } from '../services/chatPhotos.js'
 import express from 'express'
 import multer  from 'multer'
 import mammoth from 'mammoth'
@@ -207,6 +208,7 @@ router.get('/queue', verifyJWT, requireRole('engineer', 'admin'), async (req, re
     waitMinutes: Math.round((Date.now() - new Date(item.created_at)) / 60000),
   }))
 
+  await signChatPhotos(queue.map(item => item.messages))
   res.json({ queue, total: queue.length })
 })
 
@@ -227,6 +229,7 @@ router.get('/queue/:id', verifyJWT, requireRole('engineer', 'admin'), async (req
 
   if (error || !data) return res.status(404).json({ error: 'Không tìm thấy câu hỏi.' })
 
+  await signChatPhotos([data.messages])
   res.json({
     item: {
       ...data,
@@ -437,6 +440,7 @@ router.get('/history', verifyJWT, requireRole('engineer', 'admin'), async (req, 
   const { data, error, count } = await query
   if (error) return fail500(res, error, 'ENGINEER')
 
+  await signChatPhotos((data || []).map(item => item.messages))
   res.json({ history: data || [], total: count ?? (data?.length || 0) })
 })
 

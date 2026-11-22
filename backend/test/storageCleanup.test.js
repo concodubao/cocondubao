@@ -34,7 +34,7 @@ describe('cleanupOldPestImages', () => {
     expect(n).toBe(1)
     expect(store.removed).toEqual(['pest-images/user1/111.jpg'])
     // null image_url đúng URL ảnh đã xóa
-    expect(store.nulled).toEqual(['https://x/object/public/images/pest-images/user1/111.jpg'])
+    expect(store.nulled).toEqual(['pest-images/user1/111.jpg'])
   })
 
   it('không có ảnh cũ → xóa 0', async () => {

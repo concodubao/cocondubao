@@ -33,6 +33,11 @@ export default defineConfig({
         importScripts: ['push-sw.js'],
         runtimeCaching: [
           {
+            // Responses containing private photo links and handoff status must be fresh.
+            urlPattern: /^https?:\/\/[^/]+\/api\/v1\/(?:chat\/(?:messages|handoffs)|(?:engineer|knowledge)\/(?:queue|history))(?:[/?]|$)/i,
+            handler: 'NetworkOnly',
+          },
+          {
             // API: NetworkFirst — online lấy mới; offline/sóng yếu rơi về bản cache
             // gần nhất sau 4s thay vì treo. Giữ 1 ngày để nông dân đọc lại offline.
             // Khớp host backend: Render (hiện tại) + Railway (máy dự phòng). Trước đây
@@ -49,7 +54,7 @@ export default defineConfig({
           {
             // Ảnh trên Supabase Storage (sâu bệnh, cộng đồng, thông báo) — bất biến
             // theo tên file nên CacheFirst, giữ 30 ngày để xem offline.
-            urlPattern: /^https:\/\/.*\.supabase\.co\/storage\/.*/i,
+            urlPattern: /^https:\/\/[^/]+\.supabase\.co\/storage\/v1\/object\/public\/images\/(?!pest-images\/)/i,
             handler: 'CacheFirst',
             options: {
               cacheName: 'image-cache',

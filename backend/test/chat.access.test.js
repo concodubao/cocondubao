@@ -21,7 +21,7 @@ const sb = vi.hoisted(() => {
     }
     return b
   }
-  return { supabase: { from: makeBuilder }, inserts, enqueue: (...r) => queue.push(...r),
+  return { supabase: { from: makeBuilder, rpc: vi.fn(makeBuilder) }, inserts, enqueue: (...r) => queue.push(...r),
     reset: () => { queue.length = 0; inserts.length = 0 } }
 })
 
@@ -104,11 +104,7 @@ describe('POST /chat/ask — testMode (Test AI của kỹ sư) không lưu dữ 
   })
 
   it('nông dân gửi testMode vẫn đi luồng thật (lưu session, không có cờ testMode)', async () => {
-    sb.enqueue(
-      { data: { id: 's1' }, error: null },  // getOrCreateSession insert
-      { data: { id: 'um1' }, error: null }, // insert user message
-      { data: { id: 'am1' }, error: null }, // insert answer message
-    )
+    sb.enqueue({ data: { created: true, response: { sessionId: 's1' } } })
     const res = await request(app).post('/api/v1/chat/ask')
       .set(auth(tok('farmer1', 'farmer')))
       .send({ text: 'Lúa bị vàng lá?', testMode: true })
@@ -123,14 +119,14 @@ describe.each(['/ask', '/ask-with-image'])('Engineer handoff through %s', path =
   it.each([true, false])('records the queue outcome (queued=%s)', async queued => {
     const { askRAG } = await import('../src/services/rag.js')
     askRAG.mockResolvedValueOnce({ answer: null, confidence: 0.1, source: 'rag', needEngineer: true })
-    sb.enqueue({ data: { id: 's1' } }, { data: { id: 'question' } },
-      { error: queued ? null : { message: 'unavailable' } }, { data: { id: 'reply' } })
+    sb.enqueue(queued
+      ? { data: { created: true, response: { queueId: 'q1', messageId: 'reply', engineerQueued: true } } }
+      : { error: { message: 'database error' } })
     const res = await request(app).post('/api/v1/chat' + path)
       .set(auth(tok('farmer1', 'farmer'))).send({ text: 'Lúa bị vàng lá?' })
-    expect(res.status).toBe(200)
-    expect(res.body).toMatchObject({ engineerQueued: queued, needEngineer: true, messageId: 'reply' })
-    expect(sb.inserts.map(i => i.table)).toEqual(['chat_sessions', 'messages', 'engineer_queue', 'messages'])
-    expect(sb.inserts.at(-1).row.content).toContain(queued ? 'đã được chuyển' : 'Chưa gửi được')
+    expect(res.status).toBe(queued ? 200 : 500)
+    if (queued) expect(res.body.queueId).toBe('q1')
+    else expect(res.body.engineerQueued).toBeUndefined()
   })
 })
 
@@ -246,42 +242,23 @@ describe('GET /chat/messages/:sessionId — staff chỉ đọc phiên đã escal
 })
 
 // ══════════════════════════════════════════════════════════════════════════════
-// Bug 2026-11-13: CHECK messages_source_check cũ chặn 'qa_direct', 'faq', '*_cached'…
-// → câu trả lời không được lưu (mất lịch sử, hỏng "Hỏi lại kỹ sư").
-describe('insertAnswerMessage — không làm mất câu trả lời khi DB chặn source', () => {
-  const row = { session_id: 's1', role: 'assistant', content: 'đáp', confidence: 0.9, source: 'qa_direct_semcached' }
+describe('chat submission replay', () => {
+  const requestId = 'b270fafd-56ca-4533-a522-aa2ce9c911cb'
+  const send = text => request(app).post('/api/v1/chat/ask')
+    .set(auth(tok('farmer1', 'farmer'))).send({ text, requestId })
 
-  it('lưu bình thường → trả id', async () => {
-    const { insertAnswerMessage } = await import('../src/routes/chat.js')
-    sb.enqueue({ data: { id: 'a1' }, error: null })
-    expect(await insertAnswerMessage(row)).toEqual({ id: 'a1' })
-  })
-
-  it('vi phạm CHECK (23514) → lưu lại với source=null, vẫn trả id', async () => {
-    const { insertAnswerMessage } = await import('../src/routes/chat.js')
-    sb.enqueue(
-      { data: null, error: { code: '23514', message: 'violates check constraint "messages_source_check"' } },
-      { data: { id: 'a2' }, error: null },
-    )
-    expect(await insertAnswerMessage(row)).toEqual({ id: 'a2' })
-  })
-
-  it('lỗi khác → null (không ném)', async () => {
-    const { insertAnswerMessage } = await import('../src/routes/chat.js')
-    sb.enqueue({ data: null, error: { code: '08006', message: 'connection failure' } })
-    expect(await insertAnswerMessage(row)).toBeNull()
-  })
-
-  it('/ask trả messageId kể cả khi lần lưu đầu bị CHECK chặn', async () => {
-    sb.enqueue(
-      { data: { id: 'sess1' }, error: null },                                   // tạo session
-      { data: { id: 'u1' }, error: null },                                      // lưu câu hỏi
-      { data: null, error: { code: '23514', message: 'check' } },               // lưu đáp: bị chặn
-      { data: { id: 'a3' }, error: null },                                      // lưu lại source=null
-    )
-    const res = await request(app).post('/api/v1/chat/ask')
-      .set(auth(tok('farmer1', 'farmer'))).send({ text: 'Lúa bị đạo ôn lá?' })
-    expect(res.status).toBe(200)
-    expect(res.body.messageId).toBe('a3')
+  it('returns the original response without invoking RAG again', async () => {
+    const { askRAG } = await import('../src/services/rag.js')
+    const response = { messageId: 'reply', sessionId: 's1' }
+    sb.enqueue({ data: null }, { data: { created: true, response } })
+    expect((await send('Lúa?')).body).toEqual(response)
+    const [, args] = sb.supabase.rpc.mock.calls.at(-1)
+    const fingerprint = args.p_fingerprint
+    askRAG.mockClear()
+    sb.enqueue({ data: { fingerprint, response } })
+    expect((await send('Lúa?')).body).toEqual(response)
+    expect(askRAG).not.toHaveBeenCalled()
+    sb.enqueue({ data: { fingerprint, response } })
+    expect((await send('Khác?')).status).toBe(409)
   })
 })

@@ -40,3 +40,5 @@ Một case **đậu** khi: không lỗi, hành vi đúng, đủ từ khoá, khô
 Mỗi case (trừ FAQ) gọi 1 lần embed; case đi qua LLM tốn thêm 1 lần generate; bật `--judge`
 tốn thêm 1 lần generate/câu. Free tier Gemini rất thấp → chạy cả bộ nhiều lần trong ngày có thể 429.
 Có `--delay` (mặc định 800ms) giãn nhịp; chạy `--judge` nên để dành hoặc bật billing.
+
+Các ca có tiền tố `regression-` lấy từ lỗi phân loại đã ghi trong `backend/test/rag.test.js`. Chúng kiểm tra cách chuyển câu hỏi, chưa có đáp án chuyên môn được duyệt. Với ca mới từ thực tế, kỹ sư bỏ tên, số điện thoại, địa chỉ và ảnh trước khi thêm câu hỏi; ghi hành vi mong đợi và đáp án đã rà soát. Dùng `["answer", "engineer"]` nếu cả hai cách xử lý đều phù hợp.

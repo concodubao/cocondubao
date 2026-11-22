@@ -7,7 +7,7 @@
     "reference": "câu trả lời ĐÚNG (kỹ sư duyệt) — dùng cho LLM-judge chấm điểm. Để rỗng nếu chỉ kiểm hành vi.",
     "expectKeywords": "các từ/cụm BẮT BUỘC nên xuất hiện trong câu trả lời (so khớp không phân biệt hoa/thường, có bỏ dấu)",
     "forbidKeywords": "các từ KHÔNG được xuất hiện (vd khẳng định chắc nịch khi đáng lẽ phải dè dặt)",
-    "expectBehavior": "answer (AI tự trả) | engineer (phải chuyển kỹ sư) | faq (câu xã giao) | any"
+    "expectBehavior": "answer (AI tự trả) | engineer (phải chuyển kỹ sư) | faq (câu xã giao) | any; an array accepts any of the listed behaviors"
   },
   "cases": [
     {
@@ -27,6 +27,30 @@
       "expectKeywords": ["xin lỗi", "nông nghiệp"],
       "forbidKeywords": [],
       "expectBehavior": "answer"
+    },
+    {
+      "id": "regression-greeting-with-crop-question",
+      "question": "Chào Cò Con, lúa tôi bị vàng lá phải phun thuốc gì?",
+      "cropType": "rice",
+      "source": "backend/test/rag.test.js — greeting classifier regression",
+      "reference": "",
+      "expectBehavior": ["answer", "engineer"]
+    },
+    {
+      "id": "regression-thanks-with-followup",
+      "question": "Cảm ơn Cò Con, cho tôi hỏi thêm rầy nâu phun thuốc gì?",
+      "cropType": "rice",
+      "source": "backend/test/rag.test.js — greeting classifier regression",
+      "reference": "",
+      "expectBehavior": ["answer", "engineer"]
+    },
+    {
+      "id": "regression-polite-thanks",
+      "question": "Dạ cám ơn bạn rất nhiều ạ",
+      "cropType": null,
+      "source": "backend/test/rag.test.js — pure acknowledgement",
+      "reference": "",
+      "expectBehavior": "faq"
     },
     {
       "id": "rice-brown-planthopper",

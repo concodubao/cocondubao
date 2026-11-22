@@ -305,12 +305,12 @@ Every turn in a conversation (farmer, AI, engineer, or system). The backend enfo
 | `session_id` | uuid | nullable | — | **FK** → `chat_sessions(id)` ON DELETE CASCADE | |
 | `role` | text | NN | — | CHECK in `{user, assistant, engineer, system}` | Author kind |
 | `content` | text | NN | — | — | Message text |
-| `image_url` | text | nullable | — | — | Pest photo public URL (nulled when image purged) |
+| `image_url` | text | nullable | — | — | Private photo path, or legacy public URL until migrated |
 | `confidence` | double precision | nullable | — | — | RAG similarity (assistant messages) |
 | `source` | text | nullable | — | No source CHECK after 2026-11-13 | Origin of an answer |
 | `created_at` | timestamptz | nullable | `now()` | — | |
 
-> The 2026-11-13 migration drops the old `messages_source_check`; sources such as `faq`, `qa_direct`, `vision`, `rag_low_conf` and cache suffixes can be stored. Before migration, the backend retries a CHECK violation with `source=null` to preserve the answer.
+> The 2026-11-13 migration drops the old `messages_source_check` so sources such as `faq`, `qa_direct`, `vision`, `rag_low_conf` and cache suffixes can be stored.
 
 ### 4.4 `engineer_queue`
 
@@ -611,11 +611,11 @@ Trigger function: `NEW.updated_at = now(); RETURN NEW;`.
 
 | Bucket | Folder convention | Used by | Lifecycle |
 |--------|-------------------|---------|-----------|
-| `images` | `pest-images/<userId>/<ts>.jpg` | Chat pest photos | Auto-deleted after 30 days (`storageCleanup.js`); `messages.image_url` nulled |
+| `chat-photos` | `pest-images/<userId>/<file>.jpg` | Private chat photos | Ten-minute signed links, 30-day cleanup |
 | `images` | `community/<userId>/<ts>.jpg` | Community post images | Kept; removed when post/account deleted |
 | `images` | `notifications/<userId>/<ts>.jpg` | Admin notification illustrations | Kept |
 
-Public-read bucket; object paths use UUIDs/timestamps (hard to guess). All images are
+The `images` bucket serves public media. The API signs private links after checking access. Images are
 re-encoded by `sharp` on upload (resize + strip metadata).
 
 ---
@@ -656,6 +656,7 @@ then committed. Files in `supabase/migrations/`:
 | 20261025000000 | `security_hardening.sql` | Token revocation timestamp, removal of client policies, write and RPC privilege restrictions |
 | 20261113000000 | `messages_source_check.sql` | Remove obsolete `messages.source` constraint |
 | 20261121000000 | `engineer_answer_message.sql` | Link engineer replies to queue items and save both in one transaction |
+| 20261121010000 | `chat_submissions.sql` | Private chat photos, per-user request IDs, atomic chat and handoff writes |
 
 > When adding a migration: create the file in `supabase/migrations/`, apply by hand with
 > `psql`, then commit. Vector columns are `vector(1536)`. Write API code to degrade

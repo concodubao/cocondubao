@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { chatAPI } from '../../services/api'
 import { Bell, Smartphone, MessageCircle, Home } from 'lucide-react'
@@ -6,55 +6,34 @@ import { Bell, Smartphone, MessageCircle, Home } from 'lucide-react'
 export default function WaitEngineer() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { sessionId } = location.state || {}
-  // Mốc thời gian (ms) câu trả lời kỹ sư MỚI NHẤT lúc vào màn này; xuất hiện câu mới hơn
-  // = kỹ sư vừa trả lời. So theo thời điểm thay vì đếm số lượng để bền với phân trang
-  // (câu mới luôn là tin mới nhất) và với việc xoá tin cũ.
-  const baselineRef = useRef(null)
-
-  // Realtime Supabase ở đây là no-op: client dùng anon key (không đăng nhập Supabase
-  // Auth) nên auth.uid()=NULL, mà engineer_queue bật RLS không policy → bị chặn → không
-  // nhận UPDATE. Thay bằng polling getMessages: khi có câu trả lời 'engineer' mới hơn
-  // mốc → tự nhảy về chat. Tạm dừng hẳn khi tab ẩn (cùng pattern với Queue.jsx).
-  // (Nông dân vẫn nhận push song song; đây là lối tự động khi đang mở app.)
+  const { queueId, sessionId } = location.state || {}
+  const [closed, setClosed] = useState(false)
   useEffect(() => {
-    if (!sessionId) return
-    let timer = null
-    let navigated = false
-
-    const start = () => { if (!timer) timer = setInterval(check, 12_000) }
-    const stop  = () => { if (timer) { clearInterval(timer); timer = null } }
-
+    if (!queueId) return
+    let active = true
+    let pending = false
     async function check() {
+      if (!active || pending || document.visibilityState === 'hidden') return
+      pending = true
       try {
-        const res = await chatAPI.getMessages(sessionId)
-        // getMessages trả raw (select('*')) → message kỹ sư có role/source = 'engineer'.
-        const msgs = res.data.messages || []
-        const latestEngineerMs = msgs.reduce((max, m) => {
-          if (m.role !== 'engineer' && m.source !== 'engineer') return max
-          const t = Date.parse(m.created_at)
-          return t > max ? t : max
-        }, 0)
-        // Lần đầu: ghi mốc câu trả lời kỹ sư mới nhất hiện có (thường chưa có → 0).
-        if (baselineRef.current === null) { baselineRef.current = latestEngineerMs; return }
-        if (!navigated && latestEngineerMs > baselineRef.current) {
-          navigated = true
-          stop()
-          navigate('/chat', { state: { sessionId, scrollToBottom: true } })
+        const { data } = await chatAPI.getHandoff(queueId)
+        if (active && data.status === 'resolved') {
+          active = false
+          navigate('/chat', { replace: true, state: {
+            sessionId: data.sessionId, answerMessageId: data.answerMessageId,
+          } })
         }
-      } catch { /* lỗi mạng tạm thời: bỏ qua, lần poll sau thử lại */ }
+      } catch (err) {
+        if (active && err.response?.status === 404) { active = false; setClosed(true) }
+      } finally {
+        pending = false
+      }
     }
-
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') { check(); start() } else stop()
-    }
-
     check()
-    start()
-    document.addEventListener('visibilitychange', onVisible)
-    return () => { stop(); document.removeEventListener('visibilitychange', onVisible) }
-  }, [sessionId, navigate])
-
+    const timer = setInterval(check, 12_000)
+    document.addEventListener('visibilitychange', check)
+    return () => { active = false; clearInterval(timer); document.removeEventListener('visibilitychange', check) }
+  }, [queueId, navigate])
   return (
     <div style={styles.page}>
       {/* Vùng trên — icon + tiêu đề + mô tả */}
@@ -62,34 +41,33 @@ export default function WaitEngineer() {
         <div style={styles.iconWrap}>
           <MessageCircle size={48} color="#4B230A" strokeWidth={1.5} />
         </div>
-        <h1 style={styles.title}>Đã gửi cho kỹ sư!</h1>
+        <h1 style={styles.title}>{closed ? 'Câu hỏi đã đóng' : queueId ? 'Đã gửi cho kỹ sư!' : 'Cuộc trò chuyện'}</h1>
         <p style={styles.desc}>
-          Câu hỏi của bạn đã được chuyển cho kỹ sư nông nghiệp.{'\n'}
-          Kỹ sư sẽ trả lời trong vòng <strong>24 giờ</strong>.
+          {closed || !queueId ? 'Mở lại cuộc trò chuyện để xem lịch sử.' : 'Kỹ sư thường trả lời trong vòng 24 giờ.'}
         </p>
       </div>
 
       {/* Vùng giữa — thông tin thêm */}
-      <div style={styles.card}>
+      {queueId && !closed && <div style={styles.card}>
         <div style={styles.cardRow}>
           <div style={styles.cardIconWrap}>
             <Bell size={20} color="#4B230A" strokeWidth={1.5} />
           </div>
-          <span style={styles.cardText}>Bạn sẽ nhận thông báo ngay khi có câu trả lời</span>
+          <span style={styles.cardText}>Trang này sẽ mở câu trả lời khi kỹ sư phản hồi</span>
         </div>
         <div style={styles.divider} />
         <div style={styles.cardRow}>
           <div style={styles.cardIconWrap}>
             <Smartphone size={20} color="#4B230A" strokeWidth={1.5} />
           </div>
-          <span style={styles.cardText}>Bạn có thể đóng ứng dụng, thông báo vẫn đến</span>
+          <span style={styles.cardText}>Bật thông báo trên thiết bị để nhận tin khi đóng ứng dụng</span>
         </div>
-      </div>
+      </div>}
 
       {/* Vùng dưới — nút hành động */}
       <div style={styles.buttons}>
-        <button onClick={() => navigate('/chat')} style={styles.btnAsk}>
-          <MessageCircle size={18} strokeWidth={2} /> Hỏi câu khác
+        <button onClick={() => navigate(sessionId ? '/chat' : '/chat/history', { state: { sessionId } })} style={styles.btnAsk}>
+          <MessageCircle size={18} strokeWidth={2} /> Xem cuộc trò chuyện
         </button>
         <button onClick={() => navigate('/home')} style={styles.btnHome}>
           <Home size={18} strokeWidth={2} /> Về trang chủ

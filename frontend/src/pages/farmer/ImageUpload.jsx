@@ -10,6 +10,7 @@ export default function ImageUpload() {
   const navigate = useNavigate()
   const { user } = useAuthStore()
   const fileRef  = useRef()
+  const attempt = useRef(null)
 
   const [preview,  setPreview]  = useState(null)
   const [file,     setFile]     = useState(null)
@@ -31,12 +32,18 @@ export default function ImageUpload() {
   }
 
   async function handleSend() {
+    if (loading) return
     if (!file) return setError('Vui lòng chọn ảnh trước.')
     setLoading(true)
     setError('')
     try {
-      const sending = await compressImage(file)
+      const crop = user.crops?.[0] || ''
+      if (attempt.current?.file !== file || attempt.current.text !== text || attempt.current.crop !== crop) {
+        attempt.current = { id: crypto.randomUUID(), file, crop, text, sending: await compressImage(file) }
+      }
+      const { id, sending } = attempt.current
       const formData = new FormData()
+      formData.append('requestId', id)
       formData.append('image',    sending)
       formData.append('text',     text.trim() || 'Cây bị bệnh gì?')
       formData.append('userId',   user.id)
@@ -47,7 +54,7 @@ export default function ImageUpload() {
         // không vào được hàng đợi kỹ sư → nói thật, đừng báo "đã gửi cho kỹ sư"
         setError('Cò Con chưa trả lời được câu này và cũng chưa gửi được cho kỹ sư. Bạn thử gửi lại sau ít phút nhé.')
       }
-      else if (d.needEngineer) navigate('/chat/waiting', { state: { sessionId: d.sessionId, messageId: d.messageId } })
+      else if (d.needEngineer) navigate('/chat/waiting', { state: { sessionId: d.sessionId, queueId: d.queueId } })
       else navigate('/chat', { state: { sessionId: d.sessionId, newAnswer: d.answer } })
     } catch (err) {
       setError(err.response?.data?.error
@@ -126,7 +133,7 @@ export default function ImageUpload() {
 
         <button onClick={handleSend} disabled={!file || loading}
           style={{ ...styles.btnSend, opacity: (!file || loading) ? 0.5 : 1 }} aria-busy={loading}>
-          {loading ? 'Đang gửi...' : 'Gửi cho Cò Con'}
+          {loading ? 'Đang gửi...' : error ? 'Gửi lại' : 'Gửi cho Cò Con'}
         </button>
       </main>
     </div>

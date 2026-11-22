@@ -261,6 +261,17 @@ text RAG.
 - **200:** `{ "answer", "confidence", "source": "vision"|"vision_low_conf"|"rag", "sessionId", "imageUrl", "engineerQueued", "needEngineer", "messageId" }`
 - **Errors:** `400` non-image · `403` not owner · `429` quota
 
+Both question endpoints accept an optional UUID `requestId`. Retry with the same ID,
+session, crop, text and photo to retrieve the saved result. Reusing an ID for different
+content returns 409. An escalated response includes `queueId`. Authorized chat and
+engineer responses return photo links valid for ten minutes.
+
+### GET `/chat/handoffs/:id` · auth
+
+The owner of the question can read `status`, `sessionId` and `answerMessageId`.
+An absent or inaccessible handoff returns 404. On resolution, open the chat with
+`GET /chat/messages/:sessionId?answerMessageId=<uuid>` to include the linked reply.
+
 ### POST `/chat/stt-fallback` · auth · multipart
 Server-side speech-to-text (iOS Safari fallback). Uses `gemini-2.5-flash-lite`.
 - **Form fields:** `audio` (file ≤ 15 MB)
