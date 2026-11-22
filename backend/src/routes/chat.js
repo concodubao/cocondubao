@@ -182,7 +182,7 @@ function visionLooksUncertain(text) {
 }
 
 // ─── Helper: phân tích ảnh bằng Gemini Vision ───────────────────────────────
-async function analyzeImageWithGemini(imageBuffer, question) {
+async function analyzeImageWithGemini(imageBuffer, question, history, cropType) {
   try {
     const { GoogleGenAI } = await import('@google/genai')
     const ai = new GoogleGenAI({ apiKey: process.env.GOOGLE_API_KEY })
@@ -197,8 +197,11 @@ async function analyzeImageWithGemini(imageBuffer, question) {
     const result = await ai.models.generateContent({
       model: ANSWER_MODEL,
       contents: [
-        { inlineData: { mimeType: 'image/jpeg', data: base64Image } },
-        `Bà con gửi kèm ảnh cây trồng. Hãy nhìn ảnh và trả lời câu hỏi sau:\n\n${question}\n\nNếu ảnh mờ, thiếu sáng hoặc không đủ để chắc bệnh, hãy nói rõ là không chắc và nhờ chụp lại cho rõ hơn. Nếu ảnh không liên quan đến cây trồng, vật nuôi, hãy nói rõ.`
+        ...history.map(m => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.content }] })),
+        { role: 'user', parts: [
+          { inlineData: { mimeType: 'image/jpeg', data: base64Image } },
+          { text: `Bà con gửi kèm ảnh cây trồng. Nhóm cây đã chọn: ${cropType || 'chưa chọn'}. Hãy nhìn ảnh và trả lời câu hỏi sau:\n\n${question}\n\nNếu ảnh mờ, thiếu sáng hoặc không đủ để chắc bệnh, hãy nói rõ là không chắc và nhờ chụp lại cho rõ hơn. Nếu ảnh không liên quan đến cây trồng, vật nuôi, hãy nói rõ.` },
+        ] },
       ],
       config: {
         systemInstruction: SYSTEM_PROMPT,
@@ -209,8 +212,6 @@ async function analyzeImageWithGemini(imageBuffer, question) {
     })
     return (result.text || '').trim() || null
   } catch (err) {
-    // Vẫn trả null để fallback mềm sang RAG (nông dân vẫn nhận được câu trả lời
-    // dựa trên text). Nếu RAG cũng dính quota, handler ngoài sẽ trả 429 thân thiện.
     const rl = isRateLimit(err)
     console.warn(`[VISION] Gemini Vision failed${rl ? ' (rate limit/quota)' : ''}:`, err.message)
     return null
@@ -222,6 +223,9 @@ router.post('/ask-with-image', verifyJWT, upload.single('image'), async (req, re
   const { text, sessionId } = req.body
   const cropType = cleanCrop(req.body.cropType)
   const userId = req.user.userId
+  if (req.body.userId && req.body.userId !== userId) {
+    return res.status(403).json({ error: 'Tài khoản đã thay đổi. Hãy mở lại ảnh bằng tài khoản đã chọn ảnh.' })
+  }
 
   if (text && text.length > MAX_QUESTION) return res.status(400).json({ error: 'Câu hỏi quá dài (tối đa 1000 ký tự).' })
 
@@ -266,10 +270,11 @@ router.post('/ask-with-image', verifyJWT, upload.single('image'), async (req, re
     }
 
     let result
+    const history = await getRecentHistory(sessionId)
 
     // Nếu có ảnh → dùng Gemini Vision phân tích trực tiếp
     if (imageBuffer) {
-      const visionAnswer = await analyzeImageWithGemini(imageBuffer, question)
+      const visionAnswer = await analyzeImageWithGemini(imageBuffer, question, history, cropType)
       if (visionAnswer && !visionLooksUncertain(visionAnswer)) {
         result = {
           answer:       visionAnswer,
@@ -280,25 +285,17 @@ router.post('/ask-with-image', verifyJWT, upload.single('image'), async (req, re
           source:       'vision',
           chunksFound:  0,
         }
-      } else if (visionAnswer) {
-        // Vision không chắc → chuyển kỹ sư (ảnh đã upload, kỹ sư xem được)
+      } else {
         result = {
           answer:       null,
-          confidence:   0.4,
+          confidence:   visionAnswer ? 0.4 : null,
           needEngineer: true,
-          source:       'vision_low_conf',
+          source:       visionAnswer ? 'vision_low_conf' : 'vision_unavailable',
           chunksFound:  0,
         }
       }
-    }
-
-    // Fallback sang RAG nếu Vision thất bại hoặc không có ảnh
-    if (!result) {
-      const questionWithNote = imagePath
-        ? `[Nông dân gửi ảnh sâu bệnh kèm theo] ${question}`
-        : question
-      const history = await getRecentHistory(sessionId)
-      result = await askRAG(questionWithNote, cropType, history)
+    } else {
+      result = await askRAG(question, cropType, history)
     }
 
     const response = await saveSubmission(req, submission, question, cropType, imagePath, result)

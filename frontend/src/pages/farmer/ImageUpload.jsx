@@ -1,16 +1,28 @@
 import { useState, useRef, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../../stores/authStore'
 import { chatAPI } from '../../services/api'
 import { compressImage } from '../../utils/compressImage'
+import { readPendingPhoto, savePendingPhoto, removePendingPhoto } from '../../utils/pendingPhotos'
 import { useSTT } from '../../hooks/useSTT'
 import { ChevronLeft, Camera, X, Mic } from 'lucide-react'
 
 export default function ImageUpload() {
-  const navigate = useNavigate()
   const { user } = useAuthStore()
+  const { state } = useLocation()
+  if (!user?.id) return <Navigate to="/" replace />
+  const sessionId = state?.sessionId || null
+  return <PhotoForm key={JSON.stringify([user.id, sessionId])} userId={user.id} sessionId={sessionId}
+    cropType={state?.cropType ?? user.crops?.[0] ?? ''} />
+}
+
+function PhotoForm({ userId, sessionId, cropType }) {
+  const navigate = useNavigate()
   const fileRef  = useRef()
-  const attempt = useRef(null)
+  const active = useRef(false)
+  const [pending, setPending] = useState(null)
+  const [restoring, setRestoring] = useState(true)
+  const [memoryOnly, setMemoryOnly] = useState(false)
 
   const [preview,  setPreview]  = useState(null)
   const [file,     setFile]     = useState(null)
@@ -18,10 +30,29 @@ export default function ImageUpload() {
   const [loading,  setLoading]  = useState(false)
   const [error,    setError]    = useState('')
 
+  function restore(draft) {
+    setPending(draft)
+    setFile(draft.file)
+    setPreview(URL.createObjectURL(draft.file))
+    setText(draft.text)
+  }
+
+  useEffect(() => {
+    active.current = true
+    let current = true
+    readPendingPhoto([userId, sessionId || 'new']).then(draft => {
+      if (current && draft) restore(draft)
+    }).catch(() => { if (current) setMemoryOnly(true) })
+      .finally(() => { if (current) setRestoring(false) })
+    return () => { current = false; active.current = false }
+  }, [userId, sessionId])
+
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview) }, [preview])
+
   // Ghi âm mô tả bằng giọng nói (nhất quán với màn Trò chuyện)
   const { transcript, isListening, isProcessing, error: sttError, startListening, stopListening } = useSTT()
   // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { if (transcript) setText(transcript) }, [transcript])
+  useEffect(() => { if (transcript && !pending && !loading) setText(transcript) }, [transcript, pending, loading])
 
   function handleFile(e) {
     const f = e.target.files?.[0]
@@ -32,35 +63,70 @@ export default function ImageUpload() {
   }
 
   async function handleSend() {
-    if (loading) return
+    if (loading || restoring || isListening || isProcessing) return
     if (!file) return setError('Vui lòng chọn ảnh trước.')
     setLoading(true)
     setError('')
     try {
-      const crop = user.crops?.[0] || ''
-      if (attempt.current?.file !== file || attempt.current.text !== text || attempt.current.crop !== crop) {
-        attempt.current = { id: crypto.randomUUID(), file, crop, text, sending: await compressImage(file) }
+      const key = [userId, sessionId || 'new']
+      let draft = pending
+      if (!draft) {
+        const proposal = { id: crypto.randomUUID(), file: await compressImage(file), text, cropType, sessionId }
+        if (!active.current) return
+        try {
+          draft = await savePendingPhoto(key, proposal)
+          setMemoryOnly(false)
+        } catch {
+          draft = proposal
+          setMemoryOnly(true)
+        }
+        if (!active.current) return
+        if (draft.id !== proposal.id) {
+          restore(draft)
+          setError('Có ảnh đang chờ gửi trong cuộc trò chuyện này. Bạn có thể gửi lại hoặc xóa ảnh.')
+          return
+        }
+        setPending(draft)
       }
-      const { id, sending } = attempt.current
       const formData = new FormData()
-      formData.append('requestId', id)
-      formData.append('image',    sending)
-      formData.append('text',     text.trim() || 'Cây bị bệnh gì?')
-      formData.append('userId',   user.id)
-      formData.append('cropType', user.crops?.[0] || '')
+      formData.append('requestId', draft.id)
+      formData.append('userId', userId)
+      formData.append('image', draft.file, draft.file.name || 'photo.jpg')
+      formData.append('text', draft.text.trim() || 'Cây bị bệnh gì?')
+      formData.append('cropType', draft.cropType)
+      if (draft.sessionId) formData.append('sessionId', draft.sessionId)
       const res = await chatAPI.askWithImage(formData)
       const d   = res.data
       if (d.needEngineer && d.engineerQueued === false) {
         // không vào được hàng đợi kỹ sư → nói thật, đừng báo "đã gửi cho kỹ sư"
         setError('Cò Con chưa trả lời được câu này và cũng chưa gửi được cho kỹ sư. Bạn thử gửi lại sau ít phút nhé.')
+        return
       }
-      else if (d.needEngineer) navigate('/chat/waiting', { state: { sessionId: d.sessionId, queueId: d.queueId } })
-      else navigate('/chat', { state: { sessionId: d.sessionId, newAnswer: d.answer } })
+      await removePendingPhoto(key, draft.id).catch(() => {})
+      if (active.current) navigate(d.needEngineer ? '/chat/waiting' : '/chat', { state: {
+        sessionId: d.sessionId, cropType: draft.cropType, queueId: d.queueId, source: d.source,
+      } })
     } catch (err) {
       setError(err.response?.data?.error
         || (err.code === 'ECONNABORTED'
           ? 'Xử lý ảnh hơi lâu, thử lại sau chút nhé.'
           : 'Gửi ảnh thất bại. Kiểm tra mạng và thử lại.'))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function discard() {
+    setLoading(true)
+    try {
+      if (pending && !memoryOnly) await removePendingPhoto([userId, sessionId || 'new'], pending.id)
+      setPending(null)
+      setFile(null)
+      setPreview(null)
+      setError('')
+      if (fileRef.current) fileRef.current.value = ''
+    } catch {
+      setError('Chưa xóa được ảnh đang chờ. Bạn thử lại nhé.')
     } finally {
       setLoading(false)
     }
@@ -76,7 +142,7 @@ export default function ImageUpload() {
       </header>
 
       <main style={styles.main}>
-        <input ref={fileRef} type="file" accept="image/*" capture="environment"
+        <input ref={fileRef} type="file" accept="image/*" capture="environment" disabled={restoring || loading || !!pending}
           onChange={handleFile} style={{ display: 'none' }} aria-label="Chọn ảnh" />
 
         {!preview ? (
@@ -93,10 +159,10 @@ export default function ImageUpload() {
         ) : (
           <div style={{ position: 'relative', flex: 1, minHeight: 200 }}>
             <img src={preview} alt="Ảnh sâu bệnh đã chọn" style={{ ...styles.preview, height: '100%' }} />
-            <button onClick={() => { setPreview(null); setFile(null) }} style={styles.removeBtn} aria-label="Xóa ảnh">
+            <button onClick={discard} disabled={loading} style={styles.removeBtn} aria-label="Xóa ảnh">
               <X size={18} color="#fff" />
             </button>
-            <button onClick={() => fileRef.current?.click()} style={styles.retakeBtn}>Chụp lại</button>
+            {!pending && <button onClick={() => fileRef.current?.click()} disabled={loading} style={styles.retakeBtn}>Chụp lại</button>}
           </div>
         )}
 
@@ -104,6 +170,7 @@ export default function ImageUpload() {
           <label style={styles.label}>Mô tả thêm (không bắt buộc)</label>
           <button
             type="button"
+            disabled={restoring || loading || !!pending}
             onClick={isListening ? stopListening : startListening}
             aria-label={isListening ? 'Dừng ghi âm' : 'Nói để mô tả'}
             aria-pressed={isListening}
@@ -119,7 +186,7 @@ export default function ImageUpload() {
           </button>
         </div>
         <textarea
-          value={text} onChange={e => setText(e.target.value)}
+          value={text} onChange={e => setText(e.target.value)} disabled={restoring || loading || !!pending} maxLength={1000}
           placeholder="Ví dụ: Lúa bị đốm nâu trên lá, xuất hiện từ 3 ngày nay..."
           style={styles.textarea} rows={3} aria-label="Mô tả thêm"
         />
@@ -129,11 +196,14 @@ export default function ImageUpload() {
           </p>
         )}
 
+        {pending && !loading && <p role="status">{memoryOnly
+          ? 'Thiết bị chưa lưu được ảnh. Hãy giữ trang này mở để gửi lại.'
+          : 'Ảnh đang chờ gửi. Bạn có thể gửi lại hoặc xóa ảnh.'}</p>}
         {error && <p style={styles.error} role="alert">{error}</p>}
 
-        <button onClick={handleSend} disabled={!file || loading}
+        <button onClick={handleSend} disabled={!file || loading || restoring || isProcessing || isListening}
           style={{ ...styles.btnSend, opacity: (!file || loading) ? 0.5 : 1 }} aria-busy={loading}>
-          {loading ? 'Đang gửi...' : error ? 'Gửi lại' : 'Gửi cho Cò Con'}
+          {loading ? 'Đang xử lý...' : pending || error ? 'Gửi lại' : 'Gửi cho Cò Con'}
         </button>
       </main>
     </div>

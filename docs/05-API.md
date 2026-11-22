@@ -255,10 +255,10 @@ to an engineer.
 
 ### POST `/chat/ask-with-image` · auth · multipart
 Ask with a pest photo. Image is compressed (`sharp`), uploaded, then analyzed by Gemini
-Vision; uncertain vision results escalate to an engineer; vision failure falls back to
-text RAG.
+Vision using the selected crop and recent conversation. If Vision is uncertain or unavailable,
+the saved photo goes to an engineer. Requests without an image use text RAG.
 - **Form fields:** `image` (file ≤ 10 MB, chỉ nhận `image/jpeg, image/png, image/webp`), `text`, `cropType`, `sessionId`
-- **200:** `{ "answer", "confidence", "source": "vision"|"vision_low_conf"|"rag", "sessionId", "imageUrl", "engineerQueued", "needEngineer", "messageId" }`
+- **200:** Photo responses include `source` (`vision`, `vision_low_conf`, or `vision_unavailable`), `answer`, `confidence`, `sessionId`, `imageUrl`, `engineerQueued`, `needEngineer`, `queueId`, and `messageId`.
 - **Errors:** `400` non-image · `403` not owner · `429` quota
 
 Both question endpoints accept an optional UUID `requestId`. Retry with the same ID,

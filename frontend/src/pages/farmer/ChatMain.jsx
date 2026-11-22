@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from '../../stores/authStore'
 import { chatAPI } from '../../services/api'
+import { photoReviewReason } from '../../utils/photoReviewReason'
 import { useSTT } from '../../hooks/useSTT'
 import { useTTS } from '../../hooks/useTTS'
 import { toast } from '../../stores/toastStore'
@@ -101,6 +102,7 @@ function MessageBubble({ msg, onReport, onSpeak, onEscalate, reviewing, selectin
       {isSystem && (
         <div className="px-4 py-3 rounded-2xl bg-[#fffbeb] border border-[#fde68a]
                         text-[14px] text-[#92400e] max-w-[85%] leading-snug">
+          {photoReviewReason[msg.source]}{' '}
           {msg.content}
         </div>
       )}
@@ -251,7 +253,7 @@ export default function ChatMain() {
   const [reviewing, setReviewing] = useState(false)
   const [selectingQuestion, setSelectingQuestion] = useState(false)
 
-  const [activeCrop, setActiveCrop] = useState(user?.crops?.[0] || null)
+  const [activeCrop, setActiveCrop] = useState(location.state?.cropType ?? user?.crops?.[0] ?? null)
   const userCrops   = user?.crops || []
   const suggestions = SUGGESTIONS[activeCrop] || SUGGESTIONS.default
 
@@ -435,7 +437,7 @@ export default function ChatMain() {
           <span className="material-symbols-outlined text-[22px]">history</span>
         </button>
         <button
-          onClick={() => navigate('/chat/image')}
+          onClick={() => navigate('/chat/image', { state: { sessionId, cropType: activeCrop } })}
           aria-label="Gửi ảnh sâu bệnh"
           className="w-10 h-10 flex items-center justify-center rounded-2xl text-[#7a6358] flex-shrink-0"
         >
@@ -515,7 +517,7 @@ export default function ChatMain() {
         )}
         <div className="flex items-end gap-2">
           <button
-            onClick={() => navigate('/chat/image')}
+            onClick={() => navigate('/chat/image', { state: { sessionId, cropType: activeCrop } })}
             aria-label="Gửi ảnh sâu bệnh"
             className="w-11 h-11 rounded-full bg-[#f0e0d0] flex items-center justify-center flex-shrink-0"
           >

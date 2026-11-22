@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { chatAPI } from '../../services/api'
+import { photoReviewReason } from '../../utils/photoReviewReason'
 import { Bell, Smartphone, MessageCircle, Home } from 'lucide-react'
 
 export default function WaitEngineer() {
@@ -22,6 +23,7 @@ export default function WaitEngineer() {
           active = false
           navigate('/chat', { replace: true, state: {
             sessionId: data.sessionId, answerMessageId: data.answerMessageId,
+            cropType: location.state?.cropType,
           } })
         }
       } catch (err) {
@@ -34,7 +36,7 @@ export default function WaitEngineer() {
     const timer = setInterval(check, 12_000)
     document.addEventListener('visibilitychange', check)
     return () => { active = false; clearInterval(timer); document.removeEventListener('visibilitychange', check) }
-  }, [queueId, navigate])
+  }, [queueId, navigate, location.state?.cropType])
   return (
     <div style={styles.page}>
       {/* Vùng trên — icon + tiêu đề + mô tả */}
@@ -44,6 +46,7 @@ export default function WaitEngineer() {
         </div>
         <h1 style={styles.title}>{closed ? 'Câu hỏi đã đóng' : queueId ? 'Đã gửi cho kỹ sư!' : 'Cuộc trò chuyện'}</h1>
         <p style={styles.desc}>
+          {queueId && !closed && photoReviewReason[location.state?.source] && photoReviewReason[location.state.source] + ' Ảnh và câu hỏi đã được gửi cho kỹ sư. '}
           {closed || !queueId ? 'Mở lại cuộc trò chuyện để xem lịch sử.' : 'Kỹ sư thường trả lời trong vòng 24 giờ.'}
         </p>
       </div>
@@ -67,7 +70,7 @@ export default function WaitEngineer() {
 
       {/* Vùng dưới — nút hành động */}
       <div style={styles.buttons}>
-        <button onClick={() => navigate(sessionId ? '/chat' : '/chat/history', { state: { sessionId } })} style={styles.btnAsk}>
+        <button onClick={() => navigate(sessionId ? '/chat' : '/chat/history', { state: { sessionId, cropType: location.state?.cropType } })} style={styles.btnAsk}>
           <MessageCircle size={18} strokeWidth={2} /> Xem cuộc trò chuyện
         </button>
         <button onClick={() => navigate('/home')} style={styles.btnHome}>

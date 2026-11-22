@@ -8,11 +8,14 @@
 // lại quyền) — trừ khi chính user đó đã chủ động TẮT thông báo.
 // Mọi bước best-effort: lỗi không được chặn việc đăng xuất.
 
+import { clearPendingPhotos } from './pendingPhotos'
+
 const API_CACHE = 'api-cache'
 const API_URL = String(import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
 const optOutKey = (userId) => `cocon-push-optout:${userId}`
 
 export async function clearApiCache() {
+  try { await clearPendingPhotos() } catch { /* device storage unavailable */ }
   try {
     for (const key of Object.keys(sessionStorage)) {
       if (key.startsWith('cocon-chat-pending:')) sessionStorage.removeItem(key)

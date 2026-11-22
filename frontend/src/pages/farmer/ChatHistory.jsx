@@ -108,7 +108,7 @@ export default function ChatHistory() {
     : bookmarks
 
   function openSession(session) {
-    navigate('/chat', { state: { sessionId: session.id } })
+    navigate('/chat', { state: { sessionId: session.id, cropType: session.crop_type } })
   }
 
   async function unsave(messageId) {
@@ -213,7 +213,7 @@ export default function ChatHistory() {
 
           {filteredSaved.map(b => (
             <SavedCard key={b.messageId} item={b}
-              onOpen={() => navigate('/chat', { state: { sessionId: b.sessionId } })}
+              onOpen={() => navigate('/chat', { state: { sessionId: b.sessionId, cropType: b.cropType } })}
               onRemove={() => unsave(b.messageId)} />
           ))}
         </>)}

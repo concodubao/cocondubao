@@ -31,12 +31,18 @@ vi.mock('../src/services/webpush.js', () => ({
   notifyEngineer: vi.fn().mockResolvedValue(undefined),
 }))
 vi.mock('../src/services/rag.js', () => ({
+  ANSWER_MODEL: 'test-vision',
+  SYSTEM_PROMPT: 'test',
   askRAG: vi.fn().mockResolvedValue({ answer: 'x', confidence: 0.9, source: 'rag', needEngineer: false }),
   embedAndStoreDoc: vi.fn().mockResolvedValue({ chunksCreated: 1 }),
 }))
 // sharp là native module — không cần thật trong test access (không xử lý ảnh),
 // mock để khỏi phụ thuộc binary theo nền tảng (CI linux vs dev win32).
 vi.mock('sharp', () => ({ default: vi.fn() }))
+const generateContent = vi.hoisted(() => vi.fn())
+vi.mock('@google/genai', () => ({
+  GoogleGenAI: class { models = { generateContent } },
+}))
 
 const chatRoutes = (await import('../src/routes/chat.js')).default
 const app = express()
@@ -127,6 +133,39 @@ describe.each(['/ask', '/ask-with-image'])('Engineer handoff through %s', path =
     expect(res.status).toBe(queued ? 200 : 500)
     if (queued) expect(res.body.queueId).toBe('q1')
     else expect(res.body.engineerQueued).toBeUndefined()
+  })
+})
+
+describe('photo follow-ups', () => {
+  it.each([
+    ['unavailable', 'vision_unavailable', true],
+    ['Không chắc bệnh gì.', 'vision_low_conf', true],
+    ['Lá có vệt vàng.', 'vision', false],
+  ])('handles %s and passes the owned conversation to vision', async (vision, source, handoff) => {
+    const { default: sharp } = await import('sharp')
+    const { askRAG } = await import('../src/services/rag.js')
+    askRAG.mockClear()
+    const pipeline = { rotate: () => pipeline, resize: () => pipeline, jpeg: () => pipeline, toBuffer: async () => Buffer.from('jpeg') }
+    sharp.mockReturnValue(pipeline)
+    sb.supabase.storage = { from: () => ({
+      upload: async () => ({}),
+      createSignedUrls: async paths => ({ data: paths.map(path => ({ path, signedUrl: 'signed' })) }),
+    }) }
+    if (vision === 'unavailable') generateContent.mockRejectedValueOnce(new Error('503'))
+    else generateContent.mockResolvedValueOnce({ text: vision })
+    sb.enqueue({ data: { id: 's1' } }, { data: [{ role: 'user', content: 'Lá vàng từ hôm qua.' }] },
+      { data: { created: true, response: { source, engineerQueued: handoff, sessionId: 's1' } } })
+    const res = await request(app).post('/api/v1/chat/ask-with-image').set(auth(tok('farmer1', 'farmer')))
+      .field('sessionId', 's1').field('cropType', 'fruit').field('text', 'Đây là ảnh.')
+      .attach('image', Buffer.from('photo'), { filename: 'leaf.jpg', contentType: 'image/jpeg' })
+    expect(res.status).toBe(200)
+    const contents = generateContent.mock.lastCall[0].contents
+    expect(contents[0]).toEqual({ role: 'user', parts: [{ text: 'Lá vàng từ hôm qua.' }] })
+    expect(contents.at(-1).parts[1].text).toContain('fruit')
+    const [, args] = sb.supabase.rpc.mock.lastCall
+    expect(args.p_image).toMatch(/^pest-images\/farmer1\//)
+    expect(args.p_result).toMatchObject({ source, needEngineer: handoff, answer: handoff ? null : vision })
+    expect(askRAG).not.toHaveBeenCalled()
   })
 })
 
