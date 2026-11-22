@@ -3,17 +3,7 @@ import 'dotenv/config'
 import { createHash } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import { supabase } from '../src/services/supabase.js'
-import { CHAT_PHOTOS, validChatPhotoPath, isExistingObject } from '../src/services/chatPhotos.js'
-
-async function listAll(bucket, prefix) {
-  const entries = []
-  for (let offset = 0; ; offset += 100) {
-    const { data, error } = await bucket.list(prefix, { limit: 100, offset, sortBy: { column: 'name', order: 'asc' } })
-    if (error) throw error
-    entries.push(...data)
-    if (data.length < 100) return entries
-  }
-}
+import { CHAT_PHOTOS, validChatPhotoPath, isExistingObject, listPhotoEntries as listAll } from '../src/services/chatPhotos.js'
 
 async function digest(blob) {
   return createHash('sha256').update(Buffer.from(await blob.arrayBuffer())).digest('hex')

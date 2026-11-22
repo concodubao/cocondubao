@@ -97,6 +97,8 @@ const PRIMARY_BTN =
 // Trang đích sau đăng nhập theo vai trò (tài khoản staff có SĐT cũng về đúng chỗ)
 function landingFor(user, isNewUser) {
   if (isNewUser) return '/profile?onboard=true'
+  const handoff = new URLSearchParams(window.location.search).get('handoff')
+  if (user.role === 'farmer' && handoff) return '/chat/waiting?queueId=' + encodeURIComponent(handoff)
   return user.role === 'admin' ? '/admin' : user.role === 'engineer' ? '/engineer/queue' : '/home'
 }
 

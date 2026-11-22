@@ -4,6 +4,16 @@ export const CHAT_PHOTOS = 'chat-photos'
 export const validChatPhotoPath = /^pest-images\/[\w-]+\/[\w.-]+\.jpg$/
 const TTL = 600
 
+export async function listPhotoEntries(bucket, prefix) {
+  const entries = []
+  for (let offset = 0; ; offset += 100) {
+    const { data, error } = await bucket.list(prefix, { limit: 100, offset, sortBy: { column: 'name', order: 'asc' } })
+    if (error) throw error
+    entries.push(...data)
+    if (data.length < 100) return entries
+  }
+}
+
 export function legacyPhotoPath(url) {
   const prefix = supabase.storage.from('images').getPublicUrl('').data.publicUrl.replace(/\/?$/, '/')
   if (!url.startsWith(prefix)) return null

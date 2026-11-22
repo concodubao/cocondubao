@@ -54,6 +54,25 @@ test.describe('Luồng đăng nhập (critical path)', () => {
     await expect(page).toHaveURL(/\/home$/)
   })
 
+  test('a reply notification opens its exact answer after login', async ({ page }) => {
+    await page.route('**/api/v1/auth/login-phone', r => r.fulfill({ json: {
+      token: 'test-token', user: { id: 'u1', role: 'farmer' }, isNewUser: false,
+    } }))
+    await page.route('**/api/v1/chat/handoffs/q2', r => r.fulfill({ json: {
+      status: 'resolved', sessionId: 's1', answerMessageId: 'answer2',
+    } }))
+    await page.route('**/api/v1/chat/messages/s1?answerMessageId=answer2', r => r.fulfill({ json: {
+      messages: [{ id: 'answer2', role: 'engineer', source: 'engineer', content: 'Đúng câu trả lời thứ hai.' }],
+    } }))
+    await page.goto('/chat/waiting?queueId=q2')
+    await expect(page).toHaveURL(/\/login\?handoff=q2$/)
+    await page.getByText('Nông dân').click()
+    await page.getByLabel('Số điện thoại', { exact: true }).fill('0987654321')
+    await fillPins(page, '111111')
+    await submitBtn(page).click()
+    await expect(page.locator('#message-answer2')).toContainText('Đúng câu trả lời thứ hai.')
+  })
+
   test('Kỹ sư đăng nhập bằng email → vào hàng đợi /engineer/queue', async ({ page }) => {
     await page.route('**/api/v1/auth/login-email', route =>
       route.fulfill({ json: {

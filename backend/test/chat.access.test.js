@@ -130,49 +130,37 @@ describe.each(['/ask', '/ask-with-image'])('Engineer handoff through %s', path =
   })
 })
 
-describe('POST /chat/escalate — nông dân xin kỹ sư xem lại', () => {
-  const farmer = () => auth(tok('farmer1', 'farmer'))
-  const ansMsg = (userId) => ({ id: 'm1', session_id: 's1', created_at: new Date().toISOString(), chat_sessions: { user_id: userId } })
+describe('POST /chat/escalate', () => {
+  const send = messageId => request(app).post('/api/v1/chat/escalate')
+    .set(auth(tok('farmer1', 'farmer'))).send({ messageId })
 
-  it('400 khi thiếu messageId', async () => {
-    const res = await request(app).post('/api/v1/chat/escalate').set(farmer()).send({})
-    expect(res.status).toBe(400)
+  it('requires a message', async () => {
+    expect((await send()).status).toBe(400)
   })
 
-  it('404 khi không tìm thấy câu trả lời', async () => {
-    sb.enqueue({ data: null, error: null })
-    const res = await request(app).post('/api/v1/chat/escalate').set(farmer()).send({ messageId: 'm1' })
-    expect(res.status).toBe(404)
+  it.each([['P0002', 404], ['42501', 403], ['PT400', 400], ['22P02', 400]])('maps %s to %i', async (code, status) => {
+    sb.enqueue({ error: { code } })
+    expect((await send('m1')).status).toBe(status)
   })
 
-  it('403 khi tin nhắn thuộc nông dân khác', async () => {
-    sb.enqueue({ data: ansMsg('other'), error: null })
-    const res = await request(app).post('/api/v1/chat/escalate').set(farmer()).send({ messageId: 'm1' })
-    expect(res.status).toBe(403)
+  it('asks the farmer to select a question for ambiguous legacy replies', async () => {
+    sb.enqueue({ error: { code: 'PT409' } })
+    const res = await send('m1')
+    expect(res.status).toBe(409)
+    expect(res.body.selectQuestion).toBe(true)
   })
 
-  it('200 tạo hàng đợi khi chưa có', async () => {
-    sb.enqueue(
-      { data: ansMsg('farmer1'), error: null },
-      { data: [{ id: 'uq1', content: 'Lúa bị gì?' }], error: null }, // câu hỏi gốc
-      { data: [], error: null },                                     // chưa có trong queue
-      { data: null, error: null },                                   // insert queue
-    )
-    const res = await request(app).post('/api/v1/chat/escalate').set(farmer()).send({ messageId: 'm1' })
-    expect(res.status).toBe(200)
-    expect(res.body.success).toBe(true)
-    expect(res.body.already).toBeUndefined()
-  })
-
-  it('200 already=true khi câu hỏi đã trong hàng đợi', async () => {
-    sb.enqueue(
-      { data: ansMsg('farmer1'), error: null },
-      { data: [{ id: 'uq1', content: 'Lúa bị gì?' }], error: null },
-      { data: [{ id: 'q1' }], error: null }, // đã có trong queue
-    )
-    const res = await request(app).post('/api/v1/chat/escalate').set(farmer()).send({ messageId: 'm1' })
-    expect(res.status).toBe(200)
-    expect(res.body.already).toBe(true)
+  it('returns the same handoff and alerts the engineer only on creation', async () => {
+    const { notifyEngineer } = await import('../src/services/webpush.js')
+    notifyEngineer.mockClear()
+    for (const created of [true, false]) {
+      sb.enqueue({ data: { created, queueId: 'q1', sessionId: 's1', question: 'Lúa?' } })
+      const res = await send('m1')
+      expect(res.status).toBe(200)
+      expect(res.body).toEqual({ success: true, already: !created, queueId: 'q1', sessionId: 's1' })
+    }
+    expect(sb.supabase.rpc).toHaveBeenCalledWith('request_engineer_review', { p_user: 'farmer1', p_message: 'm1' })
+    expect(notifyEngineer).toHaveBeenCalledOnce()
   })
 })
 

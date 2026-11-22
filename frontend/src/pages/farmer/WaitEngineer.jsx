@@ -6,7 +6,8 @@ import { Bell, Smartphone, MessageCircle, Home } from 'lucide-react'
 export default function WaitEngineer() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { queueId, sessionId } = location.state || {}
+  const queueId = new URLSearchParams(location.search).get('queueId') || location.state?.queueId
+  const sessionId = location.state?.sessionId
   const [closed, setClosed] = useState(false)
   useEffect(() => {
     if (!queueId) return

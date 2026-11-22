@@ -7,9 +7,10 @@ vi.mock('../src/services/supabase.js', () => ({
   supabase: {
     storage: {
       from: () => ({
-        list: (path) => path === 'pest-images'
-          ? Promise.resolve({ data: store.folders, error: null })
-          : Promise.resolve({ data: store.files[path] || [], error: null }),
+        list: (path, { limit, offset }) => {
+          const entries = path === 'pest-images' ? store.folders : store.files[path] || []
+          return Promise.resolve({ data: entries.slice(offset, offset + limit), error: null })
+        },
         remove: (paths) => { store.removed.push(...paths); return Promise.resolve({ error: null }) },
         getPublicUrl: (p) => ({ data: { publicUrl: `https://x/object/public/images/${p}` } }),
       }),
@@ -42,6 +43,15 @@ describe('cleanupOldPestImages', () => {
     store.files['pest-images/user1'] = [{ id: 'b', name: '222.jpg', created_at: daysAgo(5) }]
     expect(await cleanupOldPestImages()).toBe(0)
     expect(store.removed).toEqual([])
+  })
+
+  it('finds an expired photo beyond the first thousand folders and files', async () => {
+    store.folders = Array.from({ length: 1001 }, (_, i) => ({ id: null, name: 'farmer-' + i }))
+    const files = Array.from({ length: 1000 }, (_, i) => ({ id: String(i), name: i + '.jpg', created_at: daysAgo(1) }))
+    store.files['pest-images/farmer-1000'] = [...files, { id: 'old', name: 'old.jpg', created_at: daysAgo(31) }]
+    expect(await cleanupOldPestImages()).toBe(1)
+    expect(store.removed).toEqual(['pest-images/farmer-1000/old.jpg'])
+    expect(store.nulled).toEqual(store.removed)
   })
 
   it('bỏ qua placeholder (.emptyFolderPlaceholder) và folder lạ', async () => {

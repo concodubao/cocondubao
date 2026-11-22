@@ -336,7 +336,8 @@ router.patch('/queue/:id/answer', verifyJWT, requireRole('engineer', 'admin'), a
       notifyFarmer(
         farmerId,
         overwritten ? '🐦 Kỹ sư đã cập nhật câu trả lời' : '🐦 Kỹ sư đã trả lời câu hỏi của bạn!',
-        newAnswer.slice(0, 100) + (newAnswer.length > 100 ? '...' : '')
+        newAnswer.slice(0, 100) + (newAnswer.length > 100 ? '...' : ''),
+        { url: `/chat/waiting?queueId=${encodeURIComponent(id)}`, tag: `engineer-reply-${id}` }
       ).catch(e => console.warn('[PUSH] notify farmer failed:', e.message))
     }
 

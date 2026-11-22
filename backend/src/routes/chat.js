@@ -84,19 +84,7 @@ async function getRecentHistory(sessionId, limit = 10) {
   }))
 }
 
-// ─── Helper: đẩy câu hỏi vào hàng đợi kỹ sư + báo kỹ sư ─────────────────────
-// PHẢI kiểm lỗi insert: trước đây bỏ qua → nông dân được báo "đã chuyển kỹ sư"
-// nhưng hàng đợi trống, không ai trả lời. Trả về true/false = đã vào hàng đợi chưa.
-async function enqueueForEngineer(messageId, pushTitle, question) {
-  const { error } = await supabase.from('engineer_queue').insert({ message_id: messageId, status: 'pending' })
-  if (error) {
-    console.error('[CHAT] engineer_queue insert failed:', error.message)
-    return false
-  }
-  notifyEngineer(pushTitle, (question || '').slice(0, 100))
-    .catch(e => console.warn('[PUSH] notify engineer failed:', e.message))
-  return true
-}
+
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -358,48 +346,22 @@ router.post('/stt-fallback', verifyJWT, uploadAudio.single('audio'), async (req,
 })
 
 // ─── POST /chat/escalate — nông dân chủ động xin kỹ sư tư vấn thêm ───────────
-// Dùng khi AI đã trả lời nhưng nông dân muốn kỹ sư xem lại. Tạo entry hàng đợi
-// từ câu hỏi (user message) ngay trước câu trả lời được chỉ định.
 router.post('/escalate', verifyJWT, async (req, res) => {
   const { messageId } = req.body
   if (!messageId) return res.status(400).json({ error: 'Thiếu messageId.' })
-
-  try {
-    const { data: ans } = await supabase
-      .from('messages')
-      .select('id, session_id, created_at, chat_sessions ( user_id )')
-      .eq('id', messageId)
-      .single()
-    if (!ans) return res.status(404).json({ error: 'Không tìm thấy câu trả lời.' })
-    if (ans.chat_sessions?.user_id !== req.user.userId) {
-      return res.status(403).json({ error: 'Không có quyền với tin nhắn này.' })
-    }
-
-    // Câu hỏi của nông dân ngay trước câu trả lời này
-    const { data: prev } = await supabase
-      .from('messages')
-      .select('id, content')
-      .eq('session_id', ans.session_id)
-      .eq('role', 'user')
-      .lte('created_at', ans.created_at)
-      .order('created_at', { ascending: false })
-      .limit(1)
-    const question = prev?.[0]
-    if (!question) return res.status(404).json({ error: 'Không tìm thấy câu hỏi gốc.' })
-
-    // Đã có trong hàng đợi rồi thì không tạo trùng
-    const { data: existing } = await supabase
-      .from('engineer_queue').select('id').eq('message_id', question.id).limit(1)
-    if (existing?.length) return res.json({ success: true, already: true })
-
-    const queued = await enqueueForEngineer(question.id, 'Nông dân muốn kỹ sư tư vấn thêm', question.content)
-    if (!queued) return res.status(500).json({ error: 'Không gửi được cho kỹ sư. Thử lại nhé.' })
-
-    res.json({ success: true })
-  } catch (err) {
-    console.error('[CHAT] /escalate error:', err)
-    res.status(500).json({ error: 'Không gửi được cho kỹ sư. Thử lại nhé.' })
+  const { data, error } = await supabase.rpc('request_engineer_review', {
+    p_user: req.user.userId, p_message: messageId,
+  })
+  if (error?.code === '42501') return res.status(403).json({ error: 'Không có quyền với tin nhắn này.' })
+  if (error?.code === 'P0002') return res.status(404).json({ error: 'Không tìm thấy tin nhắn.' })
+  if (error?.code === 'PT409') return res.status(409).json({ error: 'Hãy chọn câu hỏi gốc để gửi cho kỹ sư.', selectQuestion: true })
+  if (error?.code === 'PT400' || error?.code === '22P02') return res.status(400).json({ error: 'Tin nhắn không hợp lệ.' })
+  if (error) return fail500(res, error, 'CHAT escalate')
+  if (data.created) {
+    notifyEngineer('Nông dân muốn kỹ sư tư vấn thêm', data.question.slice(0, 100))
+      .catch(e => console.warn('[PUSH] notify engineer failed:', e.message))
   }
+  res.json({ success: true, already: !data.created, queueId: data.queueId, sessionId: data.sessionId })
 })
 
 // ─── POST /chat/report-error — nông dân báo lỗi câu trả lời AI ───────────────

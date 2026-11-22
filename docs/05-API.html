@@ -768,9 +768,9 @@ text RAG.</p>
 <h3>POST <code>/chat/escalate</code> · auth</h3>
 <p>Ask an engineer to review an already-answered question.</p>
 <ul>
-<li><strong>Body:</strong> <code>{ &quot;messageId&quot;: &quot;&lt;answer message uuid&gt;&quot; }</code></li>
-<li><strong>200:</strong> <code>{ &quot;success&quot;: true, &quot;already&quot;: bool? }</code></li>
-<li><strong>Errors:</strong> <code>400</code> missing · <code>403</code> not owner · <code>404</code> not found</li>
+<li><strong>Body:</strong> <code>{ &quot;messageId&quot;: &quot;&lt;assistant answer or original user question UUID&gt;&quot; }</code></li>
+<li><strong>200:</strong> <code>{ &quot;success&quot;: true, &quot;already&quot;: false, &quot;queueId&quot;: &quot;...&quot;, &quot;sessionId&quot;: &quot;...&quot; }</code>. Repeat requests return the same queue ID with <code>already: true</code>.</li>
+<li><strong>Errors:</strong> <code>400</code> invalid message · <code>403</code> not owner · <code>404</code> missing message · <code>409</code> ambiguous historical answer. On <code>selectQuestion: true</code>, let the farmer select the original question and submit its ID.</li>
 </ul>
 <h3>POST <code>/chat/report-error</code> · auth</h3>
 <p>Report a wrong/irrelevant/confusing AI answer (👎). Idempotent per user+message.</p>

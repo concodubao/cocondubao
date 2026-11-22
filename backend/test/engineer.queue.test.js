@@ -141,6 +141,10 @@ describe('PATCH /engineer/queue/:id/answer', () => {
       p_queue_id: 'q1', p_engineer_id: 'eng1', p_is_admin: false,
       p_answer: 'Bón thêm urê 5kg/công nhé bà con.', p_add_to_knowledge: false,
     })
+    const { notifyFarmer } = await import('../src/services/webpush.js')
+    expect(notifyFarmer).toHaveBeenCalledWith('farmer1', expect.any(String), expect.any(String), {
+      url: '/chat/waiting?queueId=q1', tag: 'engineer-reply-q1',
+    })
     expect(res.body.success).toBe(true)
   })
 

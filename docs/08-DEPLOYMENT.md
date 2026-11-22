@@ -119,6 +119,10 @@ photo, compares both files by SHA-256, updates matching chat records, then remov
 original. A failed run can be resumed with the same command. Run the inventory again and
 confirm `found: 0`. Existing public links can work until migration and cache expiry.
 
+Apply `20261122000000_manual_engineer_review.sql` before the manual review update, then deploy the
+backend and frontend. Existing queue IDs stay valid. When an older answer has several possible
+questions, the farmer can select the original one in chat.
+
 > **Soft-degrade:** the API is written to return an "unavailable" flag instead of `500`
 > when a not-yet-applied table is queried, so a deploy that precedes a manual migration
 > does not crash. This applies only to specific optional features, not every schema change. Apply all pending migrations; the security and source-constraint migrations are required for the documented behavior.

@@ -1,5 +1,33 @@
 import { test, expect } from '@playwright/test'
 
+test('a farmer can select the original question and track a legacy manual review', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('cocon-auth', JSON.stringify({ state: {
+      token: 'mock', user: { id: 'u1', role: 'farmer' },
+    }, version: 0 }))
+    history.replaceState({ usr: { sessionId: 's1' }, key: 'test', idx: 0 }, '')
+  })
+  await page.route('**/api/v1/chat/messages/s1', r => r.fulfill({ json: { messages: [
+    { id: 'user1', role: 'user', content: 'Câu hỏi gốc' },
+    { id: 'answer1', role: 'assistant', source: 'faq', content: 'Câu trả lời cũ' },
+  ] } }))
+  const selected = []
+  await page.route('**/api/v1/chat/escalate', r => {
+    const { messageId } = r.request().postDataJSON()
+    selected.push(messageId)
+    return messageId === 'answer1'
+      ? r.fulfill({ status: 409, json: { selectQuestion: true } })
+      : r.fulfill({ json: { queueId: 'q1', sessionId: 's1', already: true } })
+  })
+  await page.route('**/api/v1/chat/handoffs/q1', r => r.fulfill({ json: { status: 'pending' } }))
+  page.on('dialog', d => d.accept())
+  await page.goto('/chat')
+  await page.getByRole('button', { name: 'Hỏi lại kỹ sư' }).click()
+  await page.getByRole('button', { name: 'Gửi câu hỏi này cho kỹ sư' }).click()
+  await expect(page.getByText('Đã gửi cho kỹ sư!', { exact: true })).toBeVisible()
+  expect(selected).toEqual(['answer1', 'user1'])
+})
+
 test('a lost response survives reload and opens the reply to the same question', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('cocon-auth', JSON.stringify({ state: {

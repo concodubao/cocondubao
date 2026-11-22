@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { cleanupAfterSessionEnd } from '../utils/clearSession'
+import { loginPathFor } from '../utils/handoffLink'
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
@@ -29,7 +30,7 @@ api.interceptors.response.use(
         localStorage.removeItem('cocon-auth')
         // Dọn cache API + push của phiên vừa hết (máy dùng chung) TRƯỚC khi rời trang
         await cleanupAfterSessionEnd()
-        window.location.href = '/login'
+        window.location.href = loginPathFor(window.location)
       }
     }
     return Promise.reject(err)

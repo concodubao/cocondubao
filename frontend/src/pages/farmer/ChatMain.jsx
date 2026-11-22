@@ -59,7 +59,7 @@ function VolumeWave({ volume }) {
 }
 
 // ─── MessageBubble ────────────────────────────────────────────────────────────
-function MessageBubble({ msg, onReport, onSpeak, onEscalate, escalated, speakingMsgId }) {
+function MessageBubble({ msg, onReport, onSpeak, onEscalate, reviewing, selectingQuestion, speakingMsgId }) {
   const isUser         = msg.role === 'user'
   const isSystem       = msg.role === 'system'
   const isThisSpeaking = speakingMsgId === msg.id
@@ -117,6 +117,8 @@ function MessageBubble({ msg, onReport, onSpeak, onEscalate, escalated, speaking
                           rounded-[18px_18px_4px_18px]">
             {msg.content}
           </div>
+          {selectingQuestion && <button className="py-2 text-sm font-bold" disabled={reviewing}
+            onClick={() => onEscalate(msg.id)}>Gửi câu hỏi này cho kỹ sư</button>}
         </>
       )}
 
@@ -161,15 +163,15 @@ function MessageBubble({ msg, onReport, onSpeak, onEscalate, escalated, speaking
             {msg.source !== 'engineer' && (
               <button
                 onClick={() => onEscalate(msg.id)}
-                disabled={escalated}
+                disabled={reviewing}
                 aria-label="Hỏi lại kỹ sư"
                 className={`flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold rounded-lg
-                  ${escalated
+                  ${reviewing
                     ? 'text-[#2e1505] bg-[#fdf6f0] border border-[#f5d5b0]'
                     : 'text-[#4B230A] bg-white border border-[#4B230A]'}`}
               >
                 <span className="material-symbols-outlined text-[13px] ms-fill">support_agent</span>
-                {escalated ? 'Đã gửi kỹ sư' : 'Hỏi lại kỹ sư'}
+                Hỏi lại kỹ sư
               </button>
             )}
           </div>
@@ -246,7 +248,8 @@ export default function ChatMain() {
   const [loading,     setLoading]     = useState(false)
   const [loadingHist, setLoadingHist] = useState(false)
   const [showReport,  setShowReport]  = useState(null)
-  const [escalatedIds, setEscalatedIds] = useState(() => new Set())
+  const [reviewing, setReviewing] = useState(false)
+  const [selectingQuestion, setSelectingQuestion] = useState(false)
 
   const [activeCrop, setActiveCrop] = useState(user?.crops?.[0] || null)
   const userCrops   = user?.crops || []
@@ -380,14 +383,17 @@ export default function ChatMain() {
   }
 
   async function handleEscalate(messageId) {
-    if (escalatedIds.has(messageId)) return
+    if (reviewing) return
     if (!confirm('Gửi câu hỏi này cho kỹ sư nông nghiệp xem lại?')) return
+    setReviewing(true)
     try {
-      await chatAPI.escalate(messageId)
-      setEscalatedIds(prev => new Set(prev).add(messageId))
-      toast.success('Đã gửi cho kỹ sư. Kỹ sư sẽ trả lời trong vòng 24 giờ.')
+      const { data } = await chatAPI.escalate(messageId)
+      navigate('/chat/waiting', { state: { queueId: data.queueId, sessionId: data.sessionId || sessionId } })
     } catch (err) {
+      if (err.response?.data?.selectQuestion) setSelectingQuestion(true)
       toast.error(err.response?.data?.error || 'Không gửi được. Thử lại nhé.')
+    } finally {
+      setReviewing(false)
     }
   }
 
@@ -477,7 +483,8 @@ export default function ChatMain() {
             onReport={id => setShowReport(id)}
             onSpeak={handleSpeak}
             onEscalate={handleEscalate}
-            escalated={escalatedIds.has(msg.id)}
+            reviewing={reviewing}
+            selectingQuestion={selectingQuestion}
             speakingMsgId={speakingMsgId}
           /></div>
         ))}

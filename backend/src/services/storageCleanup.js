@@ -5,32 +5,35 @@
 // (giống notifications/weatherAlerts). Scale nhiều replica thì cần leader-election.
 
 import { supabase } from './supabase.js'
-import { CHAT_PHOTOS } from './chatPhotos.js'
+import { CHAT_PHOTOS, listPhotoEntries } from './chatPhotos.js'
 
 const FOLDER       = 'pest-images'
 const MAX_AGE_DAYS = 30
 const MAX_AGE_MS   = MAX_AGE_DAYS * 24 * 60 * 60 * 1000
-const PAGE         = 1000   // pilot scale: mỗi thư mục user vài ảnh, 1 trang là đủ
 
 export async function cleanupOldPestImages() {
   try {
     const cutoff = Date.now() - MAX_AGE_MS
-
-    // Liệt kê các thư mục con theo userId dưới pest-images/ (folder có id=null)
-    const { data: folders, error: fErr } = await supabase.storage.from(CHAT_PHOTOS).list(FOLDER, { limit: PAGE })
-    if (fErr) { console.warn('[CLEANUP] list pest-images lỗi:', fErr.message); return 0 }
-
+    const bucket = supabase.storage.from(CHAT_PHOTOS)
+    // Finish paging before deleting anything that could shift later offsets.
+    const folders = await listPhotoEntries(bucket, FOLDER)
     const toRemove = []
-    for (const f of folders || []) {
-      if (f.id !== null || f.name.startsWith('.')) continue   // chỉ duyệt thư mục user
-      const prefix = `${FOLDER}/${f.name}`
-      const { data: files } = await supabase.storage.from(CHAT_PHOTOS).list(prefix, { limit: PAGE })
-      for (const file of files || []) {
+    for (const f of folders) {
+      if (f.id !== null || f.name.startsWith('.')) continue
+      const prefix = FOLDER + '/' + f.name
+      let files
+      try {
+        files = await listPhotoEntries(bucket, prefix)
+      } catch (err) {
+        console.warn('[CLEANUP] list folder failed:', err.message)
+        continue
+      }
+      for (const file of files) {
         if (file.id === null || file.name.startsWith('.')) continue
-        const created  = file.created_at ? new Date(file.created_at).getTime() : null
-        // A legacy photo retains its original timestamp when copied to the private bucket.
+        const created = file.created_at ? new Date(file.created_at).getTime() : null
+        // Migrated photos retain their original upload timestamp in their filename.
         const age = /^\d{13}\.jpg$/.test(file.name) ? Number(file.name.slice(0, 13)) : created
-        if (age !== null && age < cutoff) toRemove.push(`${prefix}/${file.name}`)
+        if (age !== null && age < cutoff) toRemove.push(prefix + '/' + file.name)
       }
     }
 

@@ -279,9 +279,9 @@ Server-side speech-to-text (iOS Safari fallback). Uses `gemini-2.5-flash-lite`.
 
 ### POST `/chat/escalate` · auth
 Ask an engineer to review an already-answered question.
-- **Body:** `{ "messageId": "<answer message uuid>" }`
-- **200:** `{ "success": true, "already": bool? }`
-- **Errors:** `400` missing · `403` not owner · `404` not found
+- **Body:** `{ "messageId": "<assistant answer or original user question UUID>" }`
+- **200:** `{ "success": true, "already": false, "queueId": "...", "sessionId": "..." }`. Repeat requests return the same queue ID with `already: true`.
+- **Errors:** `400` invalid message · `403` not owner · `404` missing message · `409` ambiguous historical answer. On `selectQuestion: true`, let the farmer select the original question and submit its ID.
 
 ### POST `/chat/report-error` · auth
 Report a wrong/irrelevant/confusing AI answer (👎). Idempotent per user+message.

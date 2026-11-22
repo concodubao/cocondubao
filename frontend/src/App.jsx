@@ -1,10 +1,11 @@
 // frontend/src/App.jsx
 import { lazy, Suspense, useEffect } from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useAuthStore } from './stores/authStore'
 import { useDisplayStore } from './stores/displayStore'
 import { resyncDevicePush } from './utils/clearSession'
+import { loginPathFor } from './utils/handoffLink'
 
 // ─── Pages tải ngay (luồng lõi nông dân: mở app → đăng nhập → trang chủ → hỏi) ──
 import Splash        from './pages/Splash'
@@ -83,7 +84,8 @@ function WeatherRoute() {
 // ─── ProtectedRoute ───────────────────────────────────────────────────────────
 function ProtectedRoute({ children, allowedRoles }) {
   const { token, user } = useAuthStore()
-  if (!token) return <Navigate to="/login" replace />
+  const location = useLocation()
+  if (!token) return <Navigate to={loginPathFor(location)} replace />
   if (allowedRoles && user?.role && !allowedRoles.includes(user.role)) {
     return <Navigate to="/home" replace />
   }
