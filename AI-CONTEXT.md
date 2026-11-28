@@ -21,7 +21,7 @@ Danh sách các quyết định và kiến thức đã ghi nhận:
 
 - **[Lộ trình Cò Con]** — Ưu tiên xử lý rủi ro/hạn chế trước, mở rộng tính năng sau.
 - **[OTP Twilio giữ tạm]** — Đừng gỡ code OTP; Twilio kém ở VN, sẽ đổi provider sau.
-- **[Backlog cải thiện]** — G1–G24 trong IMPROVEMENTS.md, sửa lần lượt theo đợt. Xem IMPROVEMENTS.md cho trạng thái chi tiết.
+- **[Backlog cải thiện]** — các đợt G/H/I/J/K/L/M/N/P trong IMPROVEMENTS.md, sửa lần lượt theo đợt. Xem IMPROVEMENTS.md cho trạng thái chi tiết.
 - **[PWA SW cache + reload]** — Deploy mới không tới session đang chạy tới khi reload thật; "vẫn bị" thường là code cũ.
 - **[Migration cần psql của user]** — .env không có mật khẩu Postgres; viết code degrade mềm, user tự áp migration bằng psql.
 - **[Phóng cỡ chữ = --read-scale]** — KHÔNG dùng CSS zoom cả trang; chỉ scale nội dung đọc.
@@ -54,6 +54,15 @@ Hiện dùng **`@google/genai` ^2.10.0** (SDK hợp nhất MỚI của Google), 
 
 ## 4. Trạng thái hiện tại của codebase
 
+### Rà trạng thái + ghi bù đợt 11-21/22 (2026-11-28, Claude)
+Chi tiết trong IMPROVEMENTS.md mục "Đợt 2026-11-21 → 11-28". Tóm tắt:
+- **Mọi migration trong repo ĐÃ ÁP trên prod** (verify chỉ đọc qua PostgREST), kể cả `20261025000000` + `20261113000000` mà các mục cũ bên dưới ghi "user còn nợ". Đừng nhắc user áp lại.
+- **L14 xong**: ảnh chat ở bucket private `chat-photos` (`services/chatPhotos.js`, signed URL). Bucket `images` (public) chỉ còn ảnh cộng đồng + ảnh thông báo. Ảnh chat mới KHÔNG được ghi vào `images`.
+- **Gotcha mới (11-21/22)**: lưu câu hỏi/ảnh nông dân qua RPC `save_chat_submission` (idempotent theo request ID — thử lại không nhân đôi); kỹ sư trả lời qua RPC `save_engineer_answer` (gắn `engineer_queue.answer_message_id`); xin kỹ sư xem lại qua RPC `request_engineer_review`. `engineer_queue(message_id)` giờ unique. Thêm luồng ghi mới thì đi qua các RPC này, đừng insert trần.
+- **Icon PWA**: manifest dùng `pwa-192/512.png` + `pwa-maskable-512.png`, favicon `favicon-64.png`, iOS `apple-touch-icon.png` — đều sinh từ `cocon-icon-bg.png` (sửa logo thì sinh lại bằng sharp). `icon.png`/`cocon-icon.png` đã xoá. Mọi `*.png` trong `public/` đều bị Workbox precache → đừng để ảnh nặng ở đó.
+- Kiểm tra: backend 211 pass, frontend 13 + lint 0 + build OK, Playwright e2e 10/10 (`npx playwright test`, mock API hoàn toàn — an toàn, không đụng prod).
+- **Còn của user**: billing Gemini; Render always-on (N8b); thu hồi Sentry auth token, tắt Railway/`RUN_SCHEDULERS=false`, xoá Google key cũ; quyết định N10d; 1 truy vấn `pg_policies` xác nhận `users_self` đã mất.
+
 ### Đợt "sửa hết" N4–N25 (2026-11-13, Claude)
 Chi tiết + phần còn mở trong IMPROVEMENTS.md. Gotcha mới cho AI làm sau:
 - **Lỗi 500**: dùng `fail500(res, err, '<KHU VỰC>')` (`services/dbUtil.js`), đừng trả `error.message` cho client.
@@ -64,7 +73,7 @@ Chi tiết + phần còn mở trong IMPROVEMENTS.md. Gotcha mới cho AI làm sa
 - **Gửi thông báo đặt lịch / duyệt nháp**: phải "nhận việc" bằng `UPDATE … WHERE sent_at IS NULL … select` trước khi `dispatchNotification`.
 - **Vision**: `confidence: null`; mọi thống kê phải chịu được confidence null.
 - **Test backend trên máy này**: chạy `cd <gốc repo> && cd backend && npm test`. Mở shell thẳng trong `backend` với ổ đĩa viết thường (`c:/…`) làm vitest không khớp mock → mọi file lỗi "supabaseUrl is required".
-- **Việc user còn nợ**: áp 2 migration (`20261025000000` — lỗ `users_self` vẫn mở trên prod; `20261113000000`), đọc log `[NET]` trên Render để chỉnh `TRUST_PROXY_HOPS`.
+- **Việc user còn nợ** (cập nhật 2026-11-28): 2 migration đã áp; còn đọc log `[NET]` trên Render để chỉnh `TRUST_PROXY_HOPS`.
 
 ### Rà toàn bộ codebase — ghi nhận N1–N25 (2026-11-12, Claude)
 Chi tiết N1–N25 trong IMPROVEMENTS.md (kèm SQL kiểm). Bốn mục nặng nhất:

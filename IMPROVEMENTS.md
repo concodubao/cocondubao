@@ -142,7 +142,7 @@ Audit bằng skill `cloudflare/security-audit-skill` (cài ở `.claude/skills/s
 | ID | Mức | Khu vực | Vấn đề | Hướng sửa | TT |
 |----|-----|---------|--------|-----------|----|
 | L1 | 🔴 Bảo mật | auth | `register-phone` gán PIN cho tài khoản CÓ SẴN chưa có PIN mà không chứng minh sở hữu SĐT → chiếm tài khoản (cả role staff nếu đã nâng quyền) | Số đã có tài khoản → 409, nhờ admin "Đặt lại PIN" | ✅ |
-| L2 | 🔴 Bảo mật | DB/RLS | `users_self` FOR ALL không WITH CHECK → phiên Supabase Auth tự chèn dòng users role admin rồi login-email | Migration `20261025000000_security_hardening.sql`: drop mọi policy client + revoke quyền ghi anon/authenticated | ⬜ **cần user áp** |
+| L2 | 🔴 Bảo mật | DB/RLS | `users_self` FOR ALL không WITH CHECK → phiên Supabase Auth tự chèn dòng users role admin rồi login-email | Migration `20261025000000_security_hardening.sql`: drop mọi policy client + revoke quyền ghi anon/authenticated | ✅ đã áp (2026-11-28: cột `users.tokens_valid_after` có trên prod; nên chạy `SELECT * FROM pg_policies WHERE schemaname='public'` 1 lần để chắc `users_self` đã mất) |
 | L3 | 🔴 Bảo mật | secrets | `backend/.env` thật nằm trong lịch sử git (repo PUBLIC): service_role JWT legacy (hết hạn 2036), VAPID private key (chưa đổi) | Supabase: tắt legacy API keys / rotate JWT secret; tạo cặp VAPID mới | ⬜ **việc của user** |
 | L4 | 🟠 Bảo mật | auth | Đổi PIN / admin đặt lại PIN không thu hồi token cũ (30 ngày); mở khoá hồi sinh token cũ | `users.tokens_valid_after` + `revokeTokens()` (đổi PIN, reset-pin, khoá); đổi PIN trả token mới. Degrade mềm khi chưa áp migration | ✅ (đủ hiệu lực sau migration) |
 | L5 | 🟠 Bảo mật | rag | Cache dùng chung lưu câu trả lời sinh KÈM lịch sử phiên của 1 nông dân → phát cho người khác | Chỉ ghi cache khi sinh không có lịch sử (đọc vẫn được) | ✅ |
@@ -154,7 +154,7 @@ Audit bằng skill `cloudflare/security-audit-skill` (cài ở `.claude/skills/s
 | L11 | 🟡 Bảo mật | admin CSV | Chống formula injection chỉ xét ký tự đầu → `x;=1+1` thành ô công thức trong Excel vi-VN (phân cách `;`) | Vô hiệu `= + - @` sau mọi dấu phân cách + luôn bọc ngoặc kép | ✅ |
 | L12 | 🟡 UX/Bảo mật | auth | Sai mật khẩu cũ khi đổi trả 401 → interceptor đá ra màn login | Trả 400 | ✅ |
 | L13 | 🟢 Hardening | nhiều nơi | push-sw điều hướng URL bất kỳ trong payload; engineer queue không chặn limit; cropTags upload không whitelist; client Supabase thừa ở frontend | SW chỉ nhận path `/...`; `pageParams`; whitelist cây; gỡ `services/supabase.js` + dependency | ✅ |
-| L14 | 🟡 Riêng tư | storage | Ảnh chat sâu bệnh ở bucket public, URL vĩnh viễn, prefix theo userId (lộ qua feed) | Chuyển bucket private + signed URL ngắn hạn (cần backend chạy để làm & test) | ⬜ |
+| L14 | 🟡 Riêng tư | storage | Ảnh chat sâu bệnh ở bucket public, URL vĩnh viễn, prefix theo userId (lộ qua feed) | Chuyển bucket private + signed URL ngắn hạn (cần backend chạy để làm & test) | ✅ `9de574b` (bucket `chat-photos` private; kiểm kê 2026-11-28: 0 ảnh cũ ở bucket public) |
 
 ### Rà lại bản vá L (2026-10-31, 4 reviewer độc lập, guidance mode, `~/security-audit-skill/cocon-du-bao/diff-review-1/`)
 
@@ -221,13 +221,13 @@ Còn lại (thấp, có chủ ý chưa làm): race login đọc hash cũ trùng 
 - **N25** — CLAUDE.md, `.env.example` cập nhật.
 - `npm audit fix` frontend: dependency production 0 lỗ (còn 11 mức thấp/vừa ở công cụ build, cần `--force`).
 
-**Còn mở sau đợt này:**
-- **Việc của user (SQL):** áp `20261025000000_security_hardening.sql` (lỗ `users_self` VẪN MỞ trên prod — xác nhận 2026-11-12) và `20261113000000_messages_source_check.sql`; chạy truy vấn kiểm `auth.users`.
+**Còn mở sau đợt này** (cập nhật 2026-11-28 — xem mục "Đợt 2026-11-21 → 11-28" ở cuối file):
+- ~~Việc của user (SQL): áp `20261025000000` + `20261113000000`~~ → ✅ ĐÃ ÁP (verify 2026-11-28). Còn nên: 1 truy vấn `pg_policies` + truy vấn kiểm `auth.users`.
 - **N8b** — Render free ngủ → job nền dừng; thông báo tới hạn lúc ngủ gửi khi thức, rơi vào giờ yên tĩnh thì bị bỏ. Cần gói always-on hoặc ping giữ thức (không sửa bằng code được).
 - **N10a** — cố ý GIỮ thông báo "số chưa đăng ký" (nông dân lớn tuổi cần chỉ dẫn rõ); đã giảm rủi ro bằng chặn PIN yếu.
 - **N10d** — tài khoản staff vẫn đăng nhập được bằng SĐT + PIN 6 số (chặn hẳn sẽ khoá những người được nâng quyền từ nông dân → cần quyết định + cấp email trước).
-- **N24 còn lại** — `user-scalable=no`; icon manifest `/icon.png`; `engineer_queue.message_id` chưa unique (cần migration).
-- **L14** — ảnh sâu bệnh vẫn ở bucket public.
+- ~~N24 còn lại~~ → ✅ hết: `user-scalable=no` đã gỡ; icon manifest sửa 2026-11-28; `engineer_queue.message_id` unique bằng `20261122000000`.
+- ~~L14~~ → ✅ `9de574b`.
 
 Đọc toàn bộ backend (routes, services, middleware, migrations, deploy) + các luồng chính frontend. Backend test 174 pass, `npm audit`: backend 0, frontend 1 high (`follow-redirects`, chỉ dùng ở Node, `npm audit fix`). Cột "Kiểm": **chạy** = đã chạy code thật để xác nhận; **đọc** = suy ra từ code; **chưa** = cần truy vấn DB/production (truy vấn prod bị chặn trong phiên này, SQL kiểm ở cuối bảng).
 
@@ -272,3 +272,22 @@ SELECT count(*) FROM public.knowledge_chunks kc JOIN public.knowledge_docs kd ON
 SELECT column_name FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'tokens_valid_after';
 SELECT tablename, policyname FROM pg_policies WHERE schemaname = 'public';
 ```
+
+## Đợt 2026-11-21 → 11-28 (ghi bù + rà trạng thái — Claude, 2026-11-28)
+
+**Đã làm 2026-11-21/22 (commit của user, ghi bù):**
+- `3a67bf3` — sửa luồng chuyển kỹ sư, sửa câu trả lời kỹ sư, gửi lại thông báo. Migration `20261121000000_engineer_answer_message.sql`: `engineer_queue.answer_message_id` (unique) + RPC `save_engineer_answer` (giải trọn N9: không còn tìm câu cũ theo nội dung).
+- `9de574b` — ảnh chat sang bucket private `chat-photos` (đóng **L14**) + gửi câu hỏi/ảnh an toàn khi thử lại (idempotent theo request ID). Migration `20261121010000_chat_submissions.sql` (bảng `chat_submissions`) + script `backend/scripts/migrate_chat_photos.js` (mặc định chỉ kiểm kê; `--apply` mới chuyển ảnh).
+- `4062a4f` — theo dõi yêu cầu kỹ sư xem lại thủ công; bấm thông báo mở đúng câu trả lời. Migration `20261122000000_manual_engineer_review.sql`: `messages.question_message_id`, `engineer_queue.legacy_duplicate`, unique `engineer_queue(message_id)` (đóng phần N24 "escalate đúp"), RPC `save_chat_submission` / `request_engineer_review`.
+- `a4dc160` — khôi phục ảnh đang tải dở sau khi tải lại trang (`utils/pendingPhotos.js`, xoá khi đăng xuất); ảnh không đọc được → chuyển kỹ sư.
+
+**Verify trên prod 2026-11-28 (chỉ đọc):** `/health` ok; mọi bảng/cột của 3 migration 11-21/11-22 có mặt; `users.tokens_valid_after` có (→ `20261025000000` đã áp); `messages` có dòng `source='qa_direct'` lưu 2026-11-23 (→ `20261113000000` đã áp); bucket `chat-photos` private; `migrate_chat_photos.js` kiểm kê `found: 0`.
+
+**Sửa 2026-11-28:**
+| ID | Mức | Khu vực | Vấn đề | Hướng sửa | TT |
+|----|-----|---------|--------|-----------|----|
+| P1 | 🟡 Perf/Thương hiệu | PWA | Manifest + favicon dùng `/icon.png` (7160×7134, 1.2MB) khai báo 192/512, sai brand; `icon.png` + `cocon-icon.png` (đã bỏ) vẫn bị Workbox precache → mỗi nông dân tải thừa ~1.4MB | Sinh `pwa-192/512.png`, `pwa-maskable-512.png` (nền `#fdf8f5`, lề cho vùng an toàn), `apple-touch-icon.png` (đục), `favicon-64.png` từ `cocon-icon-bg.png`; xoá 2 file cũ. Precache 2591 → 1238 KiB | ✅ |
+
+Kiểm tra: backend 211 pass (+2 skip), frontend 13 test + lint 0 + build OK, **Playwright e2e 10/10 pass** (lần đầu chạy lại từ 2026-10), `npm audit --omit=dev` 0 cả hai bên.
+
+**Còn mở (không sửa được bằng code / cần quyết định):** billing Gemini; N8b (Render free ngủ); N10d (staff đăng nhập PIN); OTP provider; Scale (Redis + leader-election); việc dashboard của user (thu hồi Sentry auth token lộ trong log Render, tắt Railway hoặc `RUN_SCHEDULERS=false`, xoá Google key cũ); mở rộng `backend/eval/dataset.json` (mới 12 case mẫu — việc kỹ sư, cần đáp án chuyên môn); QA differential (A — việc kỹ sư).

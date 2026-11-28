@@ -10,7 +10,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'icon.png'],
+      includeAssets: ['favicon-64.png', 'apple-touch-icon.png'],
       manifest: {
         name: 'Cò Con Dự báo',
         short_name: 'CòCon',
@@ -20,9 +20,11 @@ export default defineConfig({
         display: 'standalone',
         start_url: '/',
         icons: [
-          { src: '/icon.png', sizes: '192x192', type: 'image/png' },
-          { src: '/icon.png', sizes: '512x512', type: 'image/png' },
-          { src: '/icon.png', sizes: 'any', type: 'image/png', purpose: 'maskable any' }
+          // Sinh từ /cocon-icon-bg.png (đúng kích thước khai báo). Bản maskable có
+          // nền + lề để mũ/mỏ không bị launcher Android cắt (vùng an toàn 80%).
+          { src: '/pwa-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: '/pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: '/pwa-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
         ]
       },
       workbox: {
