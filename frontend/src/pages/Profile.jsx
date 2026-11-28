@@ -34,8 +34,8 @@ function PasswordModal({ mode, isFarmer, onClose, onSuccess }) {
   // Ô nhập PIN: chỉ nhận số, tối đa 6 chữ số, hiện to & giãn chữ cho dễ đọc.
   const onlyDigits = setter => e => setter(e.target.value.replace(/\D/g, '').slice(0, 6))
   const pinClass = (border) =>
-    `w-full h-[54px] px-4 bg-[#fdf8f5] border-[1.5px] ${border} rounded-2xl text-[22px] font-bold ` +
-    `text-center tracking-[0.4em] text-[#0b1c30] outline-none focus:border-[#4B230A] transition-colors`
+    `w-full h-[54px] px-4 bg-surface border-[1.5px] ${border} rounded-2xl text-[22px] font-bold ` +
+    `text-center tracking-[0.4em] text-ink outline-none focus:border-brand transition-colors`
 
   async function handleSubmit() {
     if (!validNew)          return setError(isPin ? 'Mã PIN phải gồm đúng 6 chữ số.' : 'Mật khẩu cần ít nhất 8 ký tự.')
@@ -64,44 +64,44 @@ function PasswordModal({ mode, isFarmer, onClose, onSuccess }) {
            style={{ paddingBottom: 'max(32px, env(safe-area-inset-bottom))' }}>
 
         <div className="flex items-center justify-between mb-1">
-          <h2 className="text-[18px] font-extrabold text-[#0b1c30]">
+          <h2 className="text-[18px] font-extrabold text-ink">
             {isSet ? `Đặt ${noun}` : `Đổi ${noun}`}
           </h2>
-          <button onClick={onClose} className="w-9 h-9 rounded-full bg-[#f1f5f9] flex items-center justify-center">
-            <span className="material-symbols-outlined text-[20px] text-[#7a6358]">close</span>
+          <button onClick={onClose} className="w-11 h-11 rounded-full bg-line-soft flex items-center justify-center">
+            <span className="material-symbols-outlined text-[20px] text-muted">close</span>
           </button>
         </div>
 
         {/* Hiện tại */}
         {!isSet && (
           <div className="flex flex-col gap-1.5">
-            <label className="text-[14px] font-semibold text-[#0b1c30]">{Noun} hiện tại</label>
+            <label className="text-[14px] font-semibold text-ink">{Noun} hiện tại</label>
             {isPin ? (
               <input inputMode="numeric" autoComplete="off" placeholder="6 số"
                 value={current} onChange={onlyDigits(setCurrent)} maxLength={6}
-                className={pinClass('border-[#f0e0d0]')} />
+                className={pinClass('border-line')} />
             ) : (
               <PasswordInput autoComplete="current-password" placeholder="••••••••"
                 value={current} onChange={e => setCurrent(e.target.value)}
-                className="w-full h-[50px] px-4 bg-[#fdf8f5] border-[1.5px] border-[#f0e0d0] rounded-2xl text-[16px]" />
+                className="w-full h-[50px] px-4 bg-surface border-[1.5px] border-line rounded-2xl text-[16px]" />
             )}
           </div>
         )}
 
         {/* Mới */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-[14px] font-semibold text-[#0b1c30]">{Noun} mới{isPin ? ' (6 chữ số)' : ''}</label>
+          <label className="text-[14px] font-semibold text-ink">{Noun} mới{isPin ? ' (6 chữ số)' : ''}</label>
           {isPin ? (
             <input inputMode="numeric" autoComplete="off" placeholder="6 số"
               value={newPw} onChange={onlyDigits(setNewPw)} maxLength={6}
-              className={pinClass(tooShort ? 'border-[#f3b4b4]' : 'border-[#f0e0d0]')} />
+              className={pinClass(tooShort ? 'border-[#f3b4b4]' : 'border-line')} />
           ) : (
             <PasswordInput autoComplete="new-password" placeholder="Ít nhất 8 ký tự"
               value={newPw} onChange={e => setNewPw(e.target.value)}
-              className={`w-full h-[50px] px-4 bg-[#fdf8f5] border-[1.5px] rounded-2xl text-[16px]
-                          ${tooShort ? 'border-[#f3b4b4]' : 'border-[#f0e0d0]'}`} />
+              className={`w-full h-[50px] px-4 bg-surface border-[1.5px] rounded-2xl text-[16px]
+                          ${tooShort ? 'border-[#f3b4b4]' : 'border-line'}`} />
           )}
-          <p className={`text-[12.5px] flex items-center gap-1 ${validNew ? 'text-[#4B230A]' : 'text-[#7a6358]'}`}>
+          <p className={`text-[12.5px] flex items-center gap-1 ${validNew ? 'text-brand' : 'text-muted'}`}>
             <span className="material-symbols-outlined text-[15px]">
               {validNew ? 'check_circle' : 'info'}
             </span>
@@ -111,18 +111,18 @@ function PasswordModal({ mode, isFarmer, onClose, onSuccess }) {
 
         {/* Xác nhận */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-[14px] font-semibold text-[#0b1c30]">Nhập lại {noun} mới</label>
+          <label className="text-[14px] font-semibold text-ink">Nhập lại {noun} mới</label>
           {isPin ? (
             <input inputMode="numeric" autoComplete="off" placeholder="6 số"
               value={confirm} onChange={onlyDigits(setConfirm)} maxLength={6}
               onKeyDown={e => e.key === 'Enter' && canSubmit && handleSubmit()}
-              className={pinClass(mismatch ? 'border-[#f3b4b4]' : confirm.length > 0 && !mismatch ? 'border-[#86c79a]' : 'border-[#f0e0d0]')} />
+              className={pinClass(mismatch ? 'border-[#f3b4b4]' : confirm.length > 0 && !mismatch ? 'border-[#86c79a]' : 'border-line')} />
           ) : (
             <PasswordInput autoComplete="new-password" placeholder="Nhập lại mật khẩu mới"
               value={confirm} onChange={e => setConfirm(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && canSubmit && handleSubmit()}
-              className={`w-full h-[50px] px-4 bg-[#fdf8f5] border-[1.5px] rounded-2xl text-[16px]
-                          ${mismatch ? 'border-[#f3b4b4]' : confirm.length > 0 && !mismatch ? 'border-[#86c79a]' : 'border-[#f0e0d0]'}`} />
+              className={`w-full h-[50px] px-4 bg-surface border-[1.5px] rounded-2xl text-[16px]
+                          ${mismatch ? 'border-[#f3b4b4]' : confirm.length > 0 && !mismatch ? 'border-[#86c79a]' : 'border-line'}`} />
           )}
           {confirm.length > 0 && (
             <p className={`text-[12.5px] flex items-center gap-1 ${mismatch ? 'text-[#c62828]' : 'text-[#15803d]'}`}>
@@ -135,11 +135,11 @@ function PasswordModal({ mode, isFarmer, onClose, onSuccess }) {
         </div>
 
         {error && (
-          <p className="text-[13px] text-[#ba1a1a] bg-[#ffdad6] px-4 py-3 rounded-2xl m-0">{error}</p>
+          <p className="text-[14px] text-[#ba1a1a] bg-[#ffdad6] px-4 py-3 rounded-2xl m-0">{error}</p>
         )}
 
         <button onClick={handleSubmit} disabled={loading || !canSubmit}
-          className="w-full h-[56px] rounded-full bg-[#4B230A] text-white text-[16px] font-bold
+          className="w-full h-[56px] rounded-full bg-brand text-white text-[16px] font-bold
                      flex items-center justify-center gap-2 shadow-md active:scale-95
                      disabled:opacity-60 disabled:cursor-not-allowed disabled:active:scale-100 transition-all">
           {loading
@@ -221,7 +221,7 @@ export default function Profile() {
   }
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#fdf8f5] max-w-[480px] mx-auto">
+    <div className="min-h-dvh flex flex-col bg-surface max-w-[480px] mx-auto">
 
       {/* ── Header ─────────────────────────────────────────────── */}
       {!isOnboard ? (
@@ -229,22 +229,22 @@ export default function Profile() {
           <button
             onClick={() => navigate(roleHome(user?.role))}
             aria-label="Quay lại"
-            className="w-10 h-10 rounded-2xl bg-white shadow-sm flex items-center justify-center flex-shrink-0"
+            className="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center flex-shrink-0"
           >
-            <span className="material-symbols-outlined text-[22px] text-[#4B230A]">arrow_back</span>
+            <span className="material-symbols-outlined text-[22px] text-brand">arrow_back</span>
           </button>
-          <h1 className="text-[20px] font-extrabold text-[#0b1c30] flex-1">Hồ sơ cá nhân</h1>
+          <h1 className="text-[20px] font-extrabold text-ink flex-1">Hồ sơ cá nhân</h1>
         </header>
       ) : (
         /* Onboarding hero */
         <div className="flex flex-col items-center gap-4 px-5 pt-10 pb-6 text-center fade-up">
-          <div className="w-20 h-20 rounded-[28px] bg-white border border-[#f0e0d0]
+          <div className="w-20 h-20 rounded-[28px] bg-white border border-line
                           flex items-center justify-center shadow-[0_8px_24px_rgba(75,35,10,0.2)]">
             <img src="/cocon-icon-bg.png" alt="Cò Con" className="w-16 h-16 object-contain" />
           </div>
           <div>
-            <h1 className="text-[24px] font-extrabold text-[#0b1c30] leading-tight">Chào mừng!</h1>
-            <p className="text-[15px] text-[#7a6358] mt-1 max-w-[280px]">
+            <h1 className="text-[24px] font-extrabold text-ink leading-tight">Chào mừng!</h1>
+            <p className="text-[15px] text-muted mt-1 max-w-[280px]">
               Cho Cò Con biết thêm một chút để hỗ trợ bạn tốt hơn nhé.
             </p>
           </div>
@@ -256,15 +256,15 @@ export default function Profile() {
 
         {/* ── Nhóm: Thông tin của bạn ── */}
         {!isOnboard && (
-          <p className="text-[13px] font-bold text-[#7a6358] uppercase tracking-wider px-1 -mb-1">Thông tin của bạn</p>
+          <p className="text-[14px] font-bold text-muted uppercase tracking-wider px-1 -mb-1">Thông tin của bạn</p>
         )}
 
         {/* Identity card */}
-        <div className="bg-white rounded-3xl p-5 shadow-sm border border-[#f0e0d0] flex flex-col gap-5">
+        <div className="bg-white rounded-3xl p-5 shadow-sm border border-line flex flex-col gap-5">
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="name" className="text-[15px] font-semibold text-[#0b1c30]">
-              Tên của bạn <span className="text-[#EF4444]">*</span>
+            <label htmlFor="name" className="text-[15px] font-semibold text-ink">
+              Tên của bạn <span className="text-danger">*</span>
             </label>
             <input
               id="name"
@@ -274,13 +274,13 @@ export default function Profile() {
               value={name}
               onChange={e => setName(e.target.value)}
               aria-required="true"
-              className="w-full px-4 py-3.5 text-[17px] text-[#0b1c30] bg-[#fdf8f5]
-                         border-[1.5px] border-[#f0e0d0] rounded-2xl placeholder-[#d4b8a8]"
+              className="w-full px-4 py-3.5 text-[17px] text-ink bg-surface
+                         border-[1.5px] border-line rounded-2xl placeholder-subtle"
             />
           </div>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="village" className="text-[15px] font-semibold text-[#0b1c30]">
+            <label htmlFor="village" className="text-[15px] font-semibold text-ink">
               Ấp / Xã
             </label>
             <input
@@ -290,8 +290,8 @@ export default function Profile() {
               placeholder="Ví dụ: Ấp Trường Thọ, xã Trường Khánh"
               value={village}
               onChange={e => setVillage(e.target.value)}
-              className="w-full px-4 py-3.5 text-[17px] text-[#0b1c30] bg-[#fdf8f5]
-                         border-[1.5px] border-[#f0e0d0] rounded-2xl placeholder-[#d4b8a8]"
+              className="w-full px-4 py-3.5 text-[17px] text-ink bg-surface
+                         border-[1.5px] border-line rounded-2xl placeholder-subtle"
             />
           </div>
         </div>
@@ -299,9 +299,9 @@ export default function Profile() {
         {/* Crop chips */}
         {isFarmer && (
           <div className="flex flex-col gap-3">
-            <div className="text-[15px] font-semibold text-[#0b1c30]">
+            <div className="text-[15px] font-semibold text-ink">
               Cây trồng{' '}
-              <span className="text-[#7a6358] font-normal">(tuỳ chọn)</span>
+              <span className="text-muted font-normal">(tuỳ chọn)</span>
             </div>
             <div className="flex flex-wrap gap-2">
               {CROP_OPTIONS.map(c => {
@@ -314,8 +314,8 @@ export default function Profile() {
                     className={`flex items-center gap-1.5 px-4 py-2.5 rounded-full text-[15px] font-semibold
                                 transition-all border-[1.5px]
                                 ${active
-                                  ? 'bg-[#fdf6f0] border-[#4B230A] text-[#4B230A]'
-                                  : 'bg-white border-[#f0e0d0] text-[#7a6358]'
+                                  ? 'bg-surface-tint border-brand text-brand'
+                                  : 'bg-white border-line text-muted'
                                 }`}
                   >
                     <span className={`material-symbols-outlined text-[16px] ${active ? 'ms-fill' : ''}`}>
@@ -341,7 +341,7 @@ export default function Profile() {
           onClick={handleSave}
           disabled={loading}
           aria-busy={loading}
-          className="w-full h-[60px] rounded-full bg-[#4B230A] text-white text-[17px] font-bold
+          className="w-full h-[60px] rounded-full bg-brand text-white text-[17px] font-bold
                      shadow-[0_4px_16px_rgba(75,35,10,0.3)] disabled:opacity-60 transition-opacity"
         >
           {loading ? 'Đang lưu...' : isOnboard ? 'Bắt đầu dùng Cò Con →' : 'Lưu thông tin'}
@@ -349,16 +349,16 @@ export default function Profile() {
 
         {/* ── Nhóm: Tuỳ chọn ── */}
         {!isOnboard && (
-          <p className="text-[13px] font-bold text-[#7a6358] uppercase tracking-wider px-1 mt-1">Tuỳ chọn</p>
+          <p className="text-[14px] font-bold text-muted uppercase tracking-wider px-1 mt-1">Tuỳ chọn</p>
         )}
 
         {/* Cỡ chữ câu trả lời — chỉ phóng to phần NỘI DUNG ĐỌC (câu trả lời AI +
             nội dung thông báo), không zoom cả trang nên không vỡ giao diện. */}
         {isFarmer && !isOnboard && (
-          <div className="bg-white rounded-3xl border border-[#f0e0d0] shadow-sm p-5 flex flex-col gap-3">
+          <div className="bg-white rounded-3xl border border-line shadow-sm p-5 flex flex-col gap-3">
             <div className="flex items-center gap-3">
-              <span className="material-symbols-outlined text-[20px] text-[#4B230A]">format_size</span>
-              <span className="text-[14px] font-semibold text-[#0b1c30] flex-1">Cỡ chữ câu trả lời</span>
+              <span className="material-symbols-outlined text-[20px] text-brand">format_size</span>
+              <span className="text-[14px] font-semibold text-ink flex-1">Cỡ chữ câu trả lời</span>
             </div>
             <div className="flex gap-2">
               {[['Thường', 1], ['Lớn', 1.25], ['Rất lớn', 1.5]].map(([label, val]) => (
@@ -368,15 +368,15 @@ export default function Profile() {
                   aria-pressed={fontScale === val}
                   className={`flex-1 py-2.5 rounded-2xl border-[1.5px] font-semibold transition-all
                     ${fontScale === val
-                      ? 'bg-[#fdf6f0] border-[#4B230A] text-[#4B230A]'
-                      : 'bg-white border-[#f0e0d0] text-[#7a6358]'}`}
+                      ? 'bg-surface-tint border-brand text-brand'
+                      : 'bg-white border-line text-muted'}`}
                   style={{ fontSize: val === 1 ? 14 : val === 1.25 ? 16 : 18 }}
                 >
                   {label}
                 </button>
               ))}
             </div>
-            <p className="text-[12px] text-[#7a6358] m-0" style={{ fontSize: `calc(13px * ${fontScale})` }}>
+            <p className="text-[14px] text-muted m-0" style={{ fontSize: `calc(15px * ${fontScale})` }}>
               Ví dụ: cỡ chữ câu trả lời sẽ trông như thế này.
             </p>
           </div>
@@ -384,50 +384,50 @@ export default function Profile() {
 
         {/* Khác — cài đặt & chính sách */}
         {!isOnboard && (
-          <div className="bg-white rounded-3xl border border-[#f0e0d0] shadow-sm divide-y divide-[#f0e0d0]">
+          <div className="bg-white rounded-3xl border border-line shadow-sm divide-y divide-line">
             <button
               onClick={() => navigate('/notifications/settings')}
-              className="w-full flex items-center justify-between px-5 py-4 active:bg-[#fdf8f5] transition-colors"
+              className="w-full flex items-center justify-between px-5 py-4 active:bg-surface transition-colors"
             >
               <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-[20px] text-[#4B230A]">notifications</span>
-                <span className="text-[14px] text-[#0b1c30]">Cài đặt thông báo</span>
+                <span className="material-symbols-outlined text-[20px] text-brand">notifications</span>
+                <span className="text-[14px] text-ink">Cài đặt thông báo</span>
               </div>
-              <span className="material-symbols-outlined text-[18px] text-[#c4a898]">chevron_right</span>
+              <span className="material-symbols-outlined text-[18px] text-subtle">chevron_right</span>
             </button>
             <button
               onClick={() => navigate('/policies')}
-              className="w-full flex items-center justify-between px-5 py-4 active:bg-[#fdf8f5] transition-colors"
+              className="w-full flex items-center justify-between px-5 py-4 active:bg-surface transition-colors"
             >
               <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-[20px] text-[#4B230A]">shield</span>
-                <span className="text-[14px] text-[#0b1c30]">Chính sách & Điều khoản</span>
+                <span className="material-symbols-outlined text-[20px] text-brand">shield</span>
+                <span className="text-[14px] text-ink">Chính sách & Điều khoản</span>
               </div>
-              <span className="material-symbols-outlined text-[18px] text-[#c4a898]">chevron_right</span>
+              <span className="material-symbols-outlined text-[18px] text-subtle">chevron_right</span>
             </button>
           </div>
         )}
 
         {/* ── Nhóm: Tài khoản ── */}
         {!isOnboard && (
-          <p className="text-[13px] font-bold text-[#7a6358] uppercase tracking-wider px-1 mt-1">Tài khoản</p>
+          <p className="text-[14px] font-bold text-muted uppercase tracking-wider px-1 mt-1">Tài khoản</p>
         )}
 
         {/* Số điện thoại + vai trò */}
-        <div className="bg-white rounded-3xl border border-[#f0e0d0] shadow-sm divide-y divide-[#f0e0d0]">
+        <div className="bg-white rounded-3xl border border-line shadow-sm divide-y divide-line">
           <div className="flex items-center justify-between px-5 py-4">
             <div className="flex items-center gap-3">
-              <span className="material-symbols-outlined text-[20px] text-[#4B230A]">phone</span>
-              <span className="text-[14px] text-[#7a6358]">Số điện thoại</span>
+              <span className="material-symbols-outlined text-[20px] text-brand">phone</span>
+              <span className="text-[14px] text-muted">Số điện thoại</span>
             </div>
-            <span className="text-[15px] font-semibold text-[#0b1c30]">{user?.phone || '—'}</span>
+            <span className="text-[15px] font-semibold text-ink">{user?.phone || '—'}</span>
           </div>
           <div className="flex items-center justify-between px-5 py-4">
             <div className="flex items-center gap-3">
-              <span className="material-symbols-outlined text-[20px] text-[#4B230A]">badge</span>
-              <span className="text-[14px] text-[#7a6358]">Vai trò</span>
+              <span className="material-symbols-outlined text-[20px] text-brand">badge</span>
+              <span className="text-[14px] text-muted">Vai trò</span>
             </div>
-            <span className="text-[15px] font-semibold text-[#0b1c30]">
+            <span className="text-[15px] font-semibold text-ink">
               {ROLE_LABELS[user?.role] || user?.role}
             </span>
           </div>
@@ -435,35 +435,35 @@ export default function Profile() {
 
         {/* Bảo mật */}
         {!isOnboard && (
-          <div className="bg-white rounded-3xl border border-[#f0e0d0] shadow-sm">
-            <div className="flex items-center gap-3 px-5 py-4 border-b border-[#f1f5f9]">
-              <span className="material-symbols-outlined text-[20px] text-[#4B230A]">lock</span>
-              <span className="text-[14px] font-semibold text-[#0b1c30] flex-1">Bảo mật</span>
+          <div className="bg-white rounded-3xl border border-line shadow-sm">
+            <div className="flex items-center gap-3 px-5 py-4 border-b border-line-soft">
+              <span className="material-symbols-outlined text-[20px] text-brand">lock</span>
+              <span className="text-[14px] font-semibold text-ink flex-1">Bảo mật</span>
             </div>
             <button
               onClick={() => { setPwSuccess(false); setPasswordModal(user?.hasPassword ? 'change' : 'set') }}
-              className="w-full flex items-center justify-between px-5 py-4 active:bg-[#fdf8f5] transition-colors"
+              className="w-full flex items-center justify-between px-5 py-4 active:bg-surface transition-colors"
             >
               <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-[20px] text-[#7a6358]">key</span>
+                <span className="material-symbols-outlined text-[20px] text-muted">key</span>
                 <div className="text-left">
-                  <div className="text-[14px] text-[#0b1c30]">
+                  <div className="text-[14px] text-ink">
                     {isFarmer
                       ? (user?.hasPassword ? 'Đổi mã PIN' : 'Đặt mã PIN')
                       : (user?.hasPassword ? 'Đổi mật khẩu' : 'Đặt mật khẩu')}
                   </div>
                   {isFarmer && (
-                    <div className="text-[12px] text-[#7a6358]">Mã PIN 6 số để đăng nhập</div>
+                    <div className="text-[14px] text-muted">Mã PIN 6 số để đăng nhập</div>
                   )}
                 </div>
               </div>
-              <span className="material-symbols-outlined text-[18px] text-[#c4a898]">chevron_right</span>
+              <span className="material-symbols-outlined text-[18px] text-subtle">chevron_right</span>
             </button>
           </div>
         )}
 
         {pwSuccess && (
-          <p className="text-[13px] text-[#2e1505] bg-[#fdf6f0] border border-[#f5d5b0] px-4 py-3 rounded-2xl text-center">
+          <p className="text-[14px] text-brand-dark bg-surface-tint border border-line-accent px-4 py-3 rounded-2xl text-center">
             ✓ {pwSuccess === 'set'
                 ? (isFarmer ? 'Đặt mã PIN thành công!' : 'Đặt mật khẩu thành công!')
                 : (isFarmer ? 'Đổi mã PIN thành công!' : 'Đổi mật khẩu thành công!')}
@@ -474,7 +474,7 @@ export default function Profile() {
         {!isOnboard && (
           <button
             onClick={logout}
-            className="flex items-center justify-center gap-2 text-[14px] text-[#7a6358] font-semibold py-2 mx-auto"
+            className="flex items-center justify-center gap-2 text-[14px] text-muted font-semibold min-h-[44px] px-4 mx-auto"
           >
             <span className="material-symbols-outlined text-[18px]">logout</span>
             Đăng xuất
@@ -490,7 +490,7 @@ export default function Profile() {
               </p>
               <div className="flex gap-2">
                 <button onClick={() => setConfirmDelete(false)}
-                  className="flex-1 h-11 rounded-xl bg-white border border-[#f0e0d0] text-[14px] text-[#7a6358] font-semibold">
+                  className="flex-1 h-11 rounded-xl bg-white border border-line text-[14px] text-muted font-semibold">
                   Huỷ
                 </button>
                 <button onClick={handleDeleteAccount} disabled={deleting}
@@ -501,7 +501,7 @@ export default function Profile() {
             </div>
           ) : (
             <button onClick={() => setConfirmDelete(true)}
-              className="text-[13px] text-[#c62828] font-medium py-2 mx-auto block">
+              className="text-[14px] text-[#c62828] font-medium min-h-[44px] px-4 mx-auto block">
               Xoá tài khoản
             </button>
           )

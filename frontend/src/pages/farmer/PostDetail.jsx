@@ -146,66 +146,66 @@ export default function PostDetail() {
   const badge = ROLE_BADGE[post?.users?.role]
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#fdf8f5] max-w-[480px] mx-auto">
+    <div className="min-h-dvh flex flex-col bg-surface max-w-[480px] mx-auto">
 
       {/* Header */}
       <header className="sticky top-0 z-10 flex items-center gap-2 px-4 py-3
-                         bg-white border-b border-[#f1f5f9] shadow-[0_1px_6px_rgba(0,0,0,0.04)]">
+                         bg-white border-b border-line-soft shadow-[0_1px_6px_rgba(0,0,0,0.04)]">
         <button onClick={() => navigate(-1)} aria-label="Quay lại"
-          className="w-10 h-10 rounded-2xl flex items-center justify-center text-[#7a6358]">
+          className="w-12 h-12 rounded-2xl flex items-center justify-center text-muted">
           <span className="material-symbols-outlined text-[22px]">arrow_back</span>
         </button>
-        <h1 className="flex-1 text-[17px] font-extrabold text-[#0b1c30] m-0">Bài đăng</h1>
+        <h1 className="flex-1 text-[17px] font-extrabold text-ink m-0">Bài đăng</h1>
       </header>
 
       <main className="flex-1 flex flex-col pb-28 overflow-y-auto">
 
         {/* Post */}
         {post ? (
-          <div className="bg-white border-b border-[#f1f5f9] p-5 flex flex-col gap-4">
+          <div className="bg-white border-b border-line-soft p-5 flex flex-col gap-4">
             {/* Author */}
             <div className="flex items-center gap-3">
               <Avatar name={post.users?.name} size={44} />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[16px] font-bold text-[#0b1c30]">
+                  <span className="text-[16px] font-bold text-ink">
                     {post.users?.name || 'Nông dân'}
                   </span>
                   {badge && (
-                    <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded-md"
+                    <span className="text-[14px] font-semibold px-1.5 py-0.5 rounded-md"
                           style={{ background: badge.bg, color: badge.color }}>
                       {badge.label}
                     </span>
                   )}
                 </div>
-                <div className="text-[12px] text-[#64748b] mt-0.5">
+                <div className="text-[14px] text-muted mt-0.5">
                   {post.users?.village && `${post.users.village} · `}{timeAgo(post.created_at)}
                 </div>
               </div>
               {post.users?.id !== user?.id && (
                 <button onClick={handleReportPost} aria-label="Báo cáo bài đăng"
-                  className="w-9 h-9 rounded-full flex items-center justify-center text-[#94a3b8]">
+                  className="w-9 h-9 rounded-full flex items-center justify-center text-subtle">
                   <span className="material-symbols-outlined text-[20px]">flag</span>
                 </button>
               )}
             </div>
 
             {/* Content */}
-            <p className="text-[16px] text-[#0b1c30] leading-relaxed m-0">{post.content}</p>
+            <p className="text-[16px] text-ink leading-relaxed m-0">{post.content}</p>
 
             {/* Image */}
             {post.image_url && (
               <img src={post.image_url} alt="Ảnh bài đăng"
-                className="w-full max-h-80 object-cover rounded-2xl border border-[#f0e0d0]" />
+                className="w-full max-h-80 object-cover rounded-2xl border border-line" />
             )}
 
             {/* Reaction */}
-            <div className="flex items-center gap-2 pt-2.5 border-t border-[#f1f5f9]">
+            <div className="flex items-center gap-2 pt-2.5 border-t border-line-soft">
               <button onClick={handleLike}
                 className="flex items-center gap-1.5 px-4 py-2 rounded-full text-[14px] font-bold transition-colors"
                 style={{
                   background: liked ? '#fff8e8' : '#fdf8f5',
-                  color:      liked ? '#855300' : '#64748b',
+                  color:      liked ? '#855300' : '#7a6358',
                   border:     `1.5px solid ${liked ? '#fde68a' : '#f0e0d0'}`,
                 }}
                 aria-label={liked ? 'Bỏ chúc mừng' : 'Chúc mừng'}>
@@ -215,32 +215,32 @@ export default function PostDetail() {
                 </span>
                 Chúc mừng{likeCount > 0 ? ` · ${likeCount}` : ''}
               </button>
-              <span className="text-[14px] text-[#64748b] flex items-center gap-1.5 px-2">
+              <span className="text-[14px] text-muted flex items-center gap-1.5 px-2">
                 <span className="material-symbols-outlined text-[18px]">chat_bubble_outline</span>
                 {comments.length} bình luận
               </span>
             </div>
           </div>
         ) : isError ? (
-          <div className="p-8 text-center text-[#64748b] text-[14px]">
+          <div className="p-8 text-center text-muted text-[14px]">
             Không tìm thấy bài đăng. Có thể bài đã bị xóa.
           </div>
         ) : (
-          <div className="p-5 text-center text-[#64748b] text-[14px]">Đang tải bài đăng...</div>
+          <div className="p-5 text-center text-muted text-[14px]">Đang tải bài đăng...</div>
         )}
 
         {/* Comments section */}
         <div className="flex flex-col px-4 pt-4 gap-3">
-          <p className="text-[13px] font-bold text-[#7a6358] uppercase tracking-wider m-0">
+          <p className="text-[14px] font-bold text-muted uppercase tracking-wider m-0">
             Bình luận {comments.length > 0 && `(${comments.length})`}
           </p>
 
           {loadingComments && (
-            <p className="text-[13px] text-[#64748b]">Đang tải...</p>
+            <p className="text-[14px] text-muted">Đang tải...</p>
           )}
 
           {!loadingComments && comments.length === 0 && (
-            <p className="text-[14px] text-[#64748b] text-center py-4">
+            <p className="text-[14px] text-muted text-center py-4">
               Chưa có bình luận. Hãy là người đầu tiên!
             </p>
           )}
@@ -253,30 +253,30 @@ export default function PostDetail() {
                 <Avatar name={c.users?.name} size={34} />
                 <div className="flex-1 min-w-0">
                   <div className="bg-white rounded-2xl rounded-tl-md px-3 py-2.5
-                                  border border-[#f0e0d0] shadow-sm">
+                                  border border-line shadow-sm">
                     <div className="flex items-center gap-1.5 mb-1 flex-wrap">
-                      <span className="text-[13px] font-bold text-[#0b1c30]">
+                      <span className="text-[14px] font-bold text-ink">
                         {c.users?.name || 'Nông dân'}
                       </span>
                       {cbadge && (
-                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded"
+                        <span className="text-[14px] font-semibold px-1.5 py-0.5 rounded"
                               style={{ background: cbadge.bg, color: cbadge.color }}>
                           {cbadge.label}
                         </span>
                       )}
                     </div>
-                    <p className="text-[14px] text-[#0b1c30] leading-snug m-0">{c.content}</p>
+                    <p className="text-[14px] text-ink leading-snug m-0">{c.content}</p>
                   </div>
                   <div className="flex items-center gap-3 mt-1 pl-1">
-                    <span className="text-[11px] text-[#64748b]">{timeAgo(c.created_at)}</span>
+                    <span className="text-[14px] text-muted">{timeAgo(c.created_at)}</span>
                     {isOwn ? (
                       <button onClick={() => handleDeleteComment(c.id)}
-                        className="text-[11px] text-[#ef4444] font-semibold">
+                        className="text-[14px] text-danger font-semibold">
                         Xóa
                       </button>
                     ) : (
                       <button onClick={() => handleReportComment(c.id)}
-                        className="text-[11px] text-[#94a3b8] font-semibold">
+                        className="text-[14px] text-subtle font-semibold">
                         Báo cáo
                       </button>
                     )}
@@ -290,12 +290,12 @@ export default function PostDetail() {
 
       {/* Comment input — pinned bottom */}
       <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px]
-                      bg-white border-t border-[#f1f5f9] px-4 py-3
+                      bg-white border-t border-line-soft px-4 py-3
                       shadow-[0_-2px_12px_rgba(0,0,0,0.06)]"
            style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
         <div className="flex items-end gap-2">
           <Avatar name={user?.name} size={34} />
-          <div className="flex-1 flex items-end gap-2 bg-[#fdf8f5] border border-[#f0e0d0]
+          <div className="flex-1 flex items-end gap-2 bg-surface border border-line
                           rounded-2xl px-3 py-2">
             <textarea
               ref={inputRef}
@@ -310,7 +310,7 @@ export default function PostDetail() {
               placeholder="Viết bình luận..."
               rows={1}
               maxLength={500}
-              className="flex-1 bg-transparent text-[14px] text-[#0b1c30] resize-none outline-none
+              className="flex-1 bg-transparent text-[14px] text-ink resize-none outline-none
                          leading-snug max-h-24"
               style={{ fontFamily: "'Noto Sans', sans-serif" }}
             />
@@ -318,7 +318,7 @@ export default function PostDetail() {
           <button
             onClick={() => { if (comment.trim()) addCommentMutation.mutate() }}
             disabled={!comment.trim() || addCommentMutation.isPending}
-            className="w-10 h-10 rounded-full bg-[#4B230A] flex items-center justify-center
+            className="w-12 h-12 rounded-full bg-brand flex items-center justify-center
                        disabled:opacity-40 flex-shrink-0"
             aria-label="Gửi bình luận"
           >

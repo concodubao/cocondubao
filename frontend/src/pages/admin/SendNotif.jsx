@@ -31,7 +31,7 @@ function ScheduledList() {
           <div key={n.id} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 10, padding: '10px 12px' }}>
             <Clock size={15} color="#f59e0b" strokeWidth={2} style={{ marginTop: 2, flexShrink: 0 }} />
             <div style={{ flex: 1, minWidth: 0 }}>
-              <p style={{ fontSize: 14, fontWeight: 600, color: '#0f172a', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{n.title}</p>
+              <p style={{ fontSize: 14, fontWeight: 600, color: '#0b1c30', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{n.title}</p>
               <p style={{ fontSize: 12, color: '#92400e', margin: '2px 0 0' }}>
                 {new Date(n.scheduled_at).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
               </p>
@@ -85,7 +85,7 @@ function WeatherDraftsList() {
         {list.map(n => (
           <div key={n.id} style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 10, padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div>
-              <p style={{ fontSize: 14, fontWeight: 700, color: '#0f172a', margin: 0 }}>{n.title}</p>
+              <p style={{ fontSize: 14, fontWeight: 700, color: '#0b1c30', margin: 0 }}>{n.title}</p>
               <p style={{ fontSize: 13, color: '#92400e', margin: '2px 0 0', lineHeight: 1.45 }}>{n.body}</p>
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
@@ -132,7 +132,7 @@ function NotifPreview({ type, title, body }) {
 
   if (!title && !body) {
     return (
-      <div style={{ padding: '20px 0', textAlign: 'center', color: '#64748b', fontSize: 14 }}>
+      <div style={{ padding: '20px 0', textAlign: 'center', color: '#7a6358', fontSize: 14 }}>
         Preview sẽ hiện ở đây khi bạn nhập nội dung...
       </div>
     )
@@ -144,8 +144,8 @@ function NotifPreview({ type, title, body }) {
         <Icon size={14} color={cfg.color} strokeWidth={2} />
         <span style={{ fontSize: 11, color: cfg.color, fontWeight: 700, textTransform: 'uppercase' }}>Preview thông báo</span>
       </div>
-      <p style={{ fontSize: 15, fontWeight: 700, color: '#0f172a', margin: 0 }}>{title || '(Tiêu đề)'}</p>
-      <p style={{ fontSize: 13, color: '#64748b', margin: 0, lineHeight: 1.5 }}>
+      <p style={{ fontSize: 15, fontWeight: 700, color: '#0b1c30', margin: 0 }}>{title || '(Tiêu đề)'}</p>
+      <p style={{ fontSize: 13, color: '#7a6358', margin: 0, lineHeight: 1.5 }}>
         {body?.slice(0, 120) || '(Nội dung)'}{body?.length > 120 ? '...' : ''}
       </p>
     </div>
@@ -227,16 +227,16 @@ export default function SendNotif() {
               ? <Clock size={32} color="#f59e0b" strokeWidth={1.5} />
               : <CheckCircle size={32} color="#4B230A" strokeWidth={1.5} />}
           </div>
-          <h2 style={{ fontSize: 20, fontWeight: 800, color: '#0f172a', margin: 0 }}>
+          <h2 style={{ fontSize: 20, fontWeight: 800, color: '#0b1c30', margin: 0 }}>
             {result.scheduled ? 'Đã lên lịch gửi!' : 'Gửi thành công!'}
           </h2>
           {result.scheduled && result.scheduledAt && (
-            <p style={{ fontSize: 15, color: '#64748b', margin: 0 }}>
+            <p style={{ fontSize: 15, color: '#7a6358', margin: 0 }}>
               Sẽ gửi lúc <strong>{new Date(result.scheduledAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })}</strong>
             </p>
           )}
           {!result.scheduled && (
-            <p style={{ fontSize: 15, color: '#64748b', margin: 0 }}>
+            <p style={{ fontSize: 15, color: '#7a6358', margin: 0 }}>
               Đã gửi đến <strong>{result.sent}</strong> / {result.total} thiết bị
               {result.failed > 0 && ` (${result.failed} lỗi)`}
             </p>
@@ -277,14 +277,14 @@ export default function SendNotif() {
               const active = type === t.id
               return (
                 <label key={t.id} htmlFor={`type-${t.id}`}
-                  style={{ ...s.typeOption, borderColor: active ? t.color : '#e2e8f0', background: active ? t.bg : '#fff', cursor: 'pointer' }}>
+                  style={{ ...s.typeOption, borderColor: active ? t.color : '#f0e0d0', background: active ? t.bg : '#fff', cursor: 'pointer' }}>
                   <input id={`type-${t.id}`} type="radio" name="type" value={t.id}
                     checked={active} onChange={() => setType(t.id)}
                     style={{ accentColor: t.color }} />
-                  <t.Icon size={16} color={active ? t.color : '#64748b'} strokeWidth={2} />
+                  <t.Icon size={16} color={active ? t.color : '#7a6358'} strokeWidth={2} />
                   <div>
-                    <span style={{ fontSize: 14, fontWeight: active ? 700 : 400, color: '#0f172a' }}>{t.label}</span>
-                    <span style={{ fontSize: 12, color: '#64748b', marginLeft: 6 }}>{t.desc}</span>
+                    <span style={{ fontSize: 14, fontWeight: active ? 700 : 400, color: '#0b1c30' }}>{t.label}</span>
+                    <span style={{ fontSize: 12, color: '#7a6358', marginLeft: 6 }}>{t.desc}</span>
                   </div>
                 </label>
               )
@@ -304,7 +304,7 @@ export default function SendNotif() {
           {/* Ảnh minh hoạ — tải trực tiếp từ máy (hoặc dán link) */}
           {imageUrl ? (
             <div style={{ position: 'relative' }}>
-              <img src={imageUrl} alt="Ảnh minh hoạ" style={{ width: '100%', maxHeight: 200, objectFit: 'cover', borderRadius: 10, border: '1px solid #e2e8f0' }} />
+              <img src={imageUrl} alt="Ảnh minh hoạ" style={{ width: '100%', maxHeight: 200, objectFit: 'cover', borderRadius: 10, border: '1px solid #f0e0d0' }} />
               <button onClick={() => setImageUrl('')} type="button"
                 style={{ position: 'absolute', top: 8, right: 8, background: 'rgba(0,0,0,0.6)', color: '#fff', border: 'none', borderRadius: 8, padding: '5px 10px', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
                 Gỡ ảnh
@@ -314,7 +314,7 @@ export default function SendNotif() {
             <>
               <input ref={fileRef} type="file" accept="image/*" onChange={handlePickImage} style={{ display: 'none' }} />
               <button onClick={() => fileRef.current?.click()} type="button" disabled={uploading}
-                style={{ ...s.input, cursor: 'pointer', textAlign: 'left', color: uploading ? '#94a3b8' : '#4B230A', fontWeight: 600, background: '#fdf6f0', border: '1.5px dashed #f5d5b0' }}>
+                style={{ ...s.input, cursor: 'pointer', textAlign: 'left', color: uploading ? '#85695c' : '#4B230A', fontWeight: 600, background: '#fdf6f0', border: '1.5px dashed #f5d5b0' }}>
                 {uploading ? 'Đang tải ảnh...' : '📷 Tải ảnh minh hoạ từ máy (không bắt buộc)'}
               </button>
               <input type="url" placeholder="hoặc dán link ảnh" value={imageUrl}
@@ -333,7 +333,7 @@ export default function SendNotif() {
               return (
                 <button key={c.id} type="button" onClick={() => toggleCrop(c.id)} aria-pressed={active}
                   style={{ padding: '7px 14px', borderRadius: 99, cursor: 'pointer', fontSize: 13, fontWeight: active ? 700 : 400,
-                           border: `1.5px solid ${active ? '#4B230A' : '#e2e8f0'}`, background: active ? '#fdf6f0' : '#fff', color: active ? '#4B230A' : '#64748b' }}>
+                           border: `1.5px solid ${active ? '#4B230A' : '#f0e0d0'}`, background: active ? '#fdf6f0' : '#fff', color: active ? '#4B230A' : '#7a6358' }}>
                   {c.label}
                 </button>
               )
@@ -371,15 +371,15 @@ export default function SendNotif() {
 
 const s = {
   page:        { minHeight: '100dvh', display: 'flex', flexDirection: 'column', background: '#fdf8f5', fontFamily: "'Noto Sans', sans-serif", maxWidth: 520, margin: '0 auto' },
-  header:      { display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', background: '#fff', borderBottom: '1px solid #e2e8f0', position: 'sticky', top: 0, zIndex: 10 },
-  iconBtn:     { width: 40, height: 40, background: 'none', border: 'none', cursor: 'pointer', color: '#64748b', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
-  title:       { fontSize: 17, fontWeight: 700, color: '#0f172a', margin: 0 },
+  header:      { display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', background: '#fff', borderBottom: '1px solid #f0e0d0', position: 'sticky', top: 0, zIndex: 10 },
+  iconBtn:     { width: 40, height: 40, background: 'none', border: 'none', cursor: 'pointer', color: '#7a6358', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
+  title:       { fontSize: 17, fontWeight: 700, color: '#0b1c30', margin: 0 },
   main:        { flex: 1, padding: '14px', display: 'flex', flexDirection: 'column', gap: 12 },
-  section:     { background: '#fff', borderRadius: 12, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10, border: '1px solid #e2e8f0' },
-  sLabel:      { fontSize: 14, fontWeight: 700, color: '#0f172a', margin: 0 },
-  sDesc:       { fontSize: 12, color: '#64748b', margin: '-4px 0 0' },
+  section:     { background: '#fff', borderRadius: 12, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10, border: '1px solid #f0e0d0' },
+  sLabel:      { fontSize: 14, fontWeight: 700, color: '#0b1c30', margin: 0 },
+  sDesc:       { fontSize: 12, color: '#7a6358', margin: '-4px 0 0' },
   typeOption:  { display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 10, border: '1.5px solid', transition: 'all 0.15s' },
-  input:       { padding: '10px 12px', fontSize: 14, borderRadius: 8, border: '1.5px solid #e2e8f0', outline: 'none', color: '#0f172a', background: '#fff', width: '100%', boxSizing: 'border-box' },
+  input:       { padding: '10px 12px', fontSize: 14, borderRadius: 8, border: '1.5px solid #f0e0d0', outline: 'none', color: '#0b1c30', background: '#fff', width: '100%', boxSizing: 'border-box' },
   error:       { color: '#ef4444', fontSize: 14, background: '#fef2f2', padding: '10px 14px', borderRadius: 10, margin: 0 },
   btnPrimary:  { padding: '14px', fontSize: 16, fontWeight: 700, background: '#4B230A', color: '#fff', border: 'none', borderRadius: 12, cursor: 'pointer', minHeight: 52 },
   btnSecondary:{ padding: '11px 20px', fontSize: 14, background: 'transparent', color: '#4B230A', border: '1.5px solid #f5d5b0', borderRadius: 10, cursor: 'pointer' },

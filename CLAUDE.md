@@ -86,7 +86,9 @@ Scripts kho tri thức: `backend/scripts/seed_rag.js` (tạo doc seed mới — 
 
 ## Thương hiệu
 
-- Màu nâu chuẩn `#4B230A` (gradient tối `#2e1505`), surface `#fdf8f5`. Token định nghĩa trong `@theme` của `frontend/src/index.css` — dùng token, đừng hardcode.
+- Màu nâu chuẩn `#4B230A` (gradient tối `#2e1505`), surface `#fdf8f5`. Bảng 15 token trong `@theme` của `frontend/src/index.css` (`brand`, `brand-dark`, `brand-light`, `surface`, `surface-tint`, `ink`, `muted-strong`, `muted`, `subtle`, `line`, `line-soft`, `line-accent`, `line-strong`, `danger`, `danger-bg`) — trong class Tailwind dùng token (`bg-brand`, `text-muted`, `border-line`), đừng viết `-[#hex]` cho các màu này. Inline style / prop màu của icon lucide vẫn dùng hex (var() không chắc chạy trong thuộc tính SVG). Đừng dùng xám lạnh Tailwind (slate `#64748b`, `#e2e8f0`…) — đã đổi hết sang xám ấm.
+- **Mức tối thiểu cho màn nông dân** (người lớn tuổi, ngoài nắng): chữ ≥ 14px (ngoại lệ: nhãn bottom nav 12px, số trên badge 12px); vùng bấm ≥ 44px (nút header 48px); chữ phải đạt tương phản ≥ 4.5:1 — `subtle` (#85695c) là màu chữ nhạt nhất được dùng, `line-strong` (#d4b8a8) chỉ cho viền/icon trang trí. Thử ở khổ 360px.
+- Trang bọc `max-w-[480px] mx-auto` là flex item của `#root` → index.css ép `#root > .mx-auto { width: 100% }`; trang dùng inline style thì tự đặt `width: '100%'` (thiếu là trang co/tràn theo nội dung).
 - Mọi avatar/logo dùng `/cocon-icon-bg.png` (cò trong vòng tròn nâu). `/cocon-icon.png` cũ đã bỏ. Material-symbol `eco` ở chat là icon cây rau, KHÔNG phải con cò.
 
 ## Biến môi trường

@@ -175,8 +175,8 @@ export default function AIErrors() {
             return (
               <div key={type} style={s.statItem}>
                 <Icon size={16} color={cfg.color} strokeWidth={2} />
-                <span style={{ fontSize: 14, color: '#0f172a', fontWeight: 600 }}>{byType[type] || 0}</span>
-                <span style={{ fontSize: 11, color: '#64748b' }}>{cfg.label}</span>
+                <span style={{ fontSize: 14, color: '#0b1c30', fontWeight: 600 }}>{byType[type] || 0}</span>
+                <span style={{ fontSize: 11, color: '#7a6358' }}>{cfg.label}</span>
               </div>
             )
           })}
@@ -187,7 +187,7 @@ export default function AIErrors() {
         {FILTERS.map(f => (
           <button key={f.key} role="tab" aria-selected={filter === f.key}
             onClick={() => setFilter(f.key)}
-            style={{ ...s.tab, background: filter === f.key ? '#4B230A' : 'transparent', color: filter === f.key ? '#fff' : '#64748b', fontWeight: filter === f.key ? 700 : 400 }}>
+            style={{ ...s.tab, background: filter === f.key ? '#4B230A' : 'transparent', color: filter === f.key ? '#fff' : '#7a6358', fontWeight: filter === f.key ? 700 : 400 }}>
             {f.label}
           </button>
         ))}
@@ -195,11 +195,11 @@ export default function AIErrors() {
 
       <main style={s.main} aria-live="polite" aria-busy={isLoading}>
         {isLoading ? (
-          <p style={{ textAlign: 'center', color: '#64748b', padding: 24 }}>Đang tải...</p>
+          <p style={{ textAlign: 'center', color: '#7a6358', padding: 24 }}>Đang tải...</p>
         ) : errors.length === 0 ? (
           <div style={s.empty}>
             <CheckCircle size={48} color="#f5d5b0" strokeWidth={1} />
-            <p style={{ color: '#64748b', textAlign: 'center' }}>
+            <p style={{ color: '#7a6358', textAlign: 'center' }}>
               {filter === 'unreviewed' ? 'Không có báo lỗi nào chưa xem.' : 'Chưa có báo lỗi nào.'}
             </p>
           </div>
@@ -228,23 +228,23 @@ export default function AIErrors() {
 
 const s = {
   page:          { minHeight: '100dvh', display: 'flex', flexDirection: 'column', background: '#fdf8f5', fontFamily: "'Noto Sans', sans-serif", maxWidth: 1080, margin: '0 auto', width: '100%' },
-  header:        { display: 'flex', alignItems: 'center', gap: 8, padding: '12px 16px', background: '#fff', borderBottom: '1px solid #f1f5f9', position: 'sticky', top: 0, zIndex: 10, boxShadow: '0 1px 6px rgba(0,0,0,0.04)' },
-  iconBtn:       { width: 40, height: 40, background: 'none', border: 'none', cursor: 'pointer', color: '#64748b', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
+  header:        { display: 'flex', alignItems: 'center', gap: 8, padding: '12px 16px', background: '#fff', borderBottom: '1px solid #f5ece4', position: 'sticky', top: 0, zIndex: 10, boxShadow: '0 1px 6px rgba(0,0,0,0.04)' },
+  iconBtn:       { width: 40, height: 40, background: 'none', border: 'none', cursor: 'pointer', color: '#7a6358', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
   title:         { fontSize: 18, fontWeight: 800, color: '#0b1c30', margin: 0 },
-  statsRow:      { display: 'flex', padding: '10px 16px', background: '#fff', borderBottom: '1px solid #e2e8f0' },
+  statsRow:      { display: 'flex', padding: '10px 16px', background: '#fff', borderBottom: '1px solid #f0e0d0' },
   statItem:      { flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, padding: '4px 0' },
-  tabs:          { display: 'flex', padding: '8px 12px', gap: 6, background: '#fff', borderBottom: '1px solid #e2e8f0' },
+  tabs:          { display: 'flex', padding: '8px 12px', gap: 6, background: '#fff', borderBottom: '1px solid #f0e0d0' },
   tab:           { padding: '6px 14px', borderRadius: 99, border: 'none', cursor: 'pointer', fontSize: 13 },
   main:          { flex: 1, padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 10 },
   empty:         { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: 40 },
-  card:          { background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10 },
+  card:          { background: '#fff', border: '1px solid #f0e0d0', borderRadius: 12, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10 },
   cardHead:      { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' },
   typeBadge:     { fontSize: 12, padding: '3px 10px', borderRadius: 99, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 },
-  date:          { fontSize: 12, color: '#64748b', marginLeft: 'auto' },
+  date:          { fontSize: 12, color: '#7a6358', marginLeft: 'auto' },
   reviewedBadge: { fontSize: 11, background: '#fdf6f0', color: '#4B230A', padding: '2px 8px', borderRadius: 99, display: 'flex', alignItems: 'center', gap: 3 },
-  aiAnswer:      { background: '#fdf8f5', border: '1px solid #e2e8f0', borderRadius: 10, padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 6 },
-  aiLabel:       { fontSize: 12, color: '#64748b', margin: 0, fontWeight: 600 },
-  aiText:        { fontSize: 14, color: '#0f172a', margin: 0, lineHeight: 1.6 },
+  aiAnswer:      { background: '#fdf8f5', border: '1px solid #f0e0d0', borderRadius: 10, padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 6 },
+  aiLabel:       { fontSize: 12, color: '#7a6358', margin: 0, fontWeight: 600 },
+  aiText:        { fontSize: 14, color: '#0b1c30', margin: 0, lineHeight: 1.6 },
   confTag:       { fontSize: 11, background: '#fffbeb', color: '#f59e0b', padding: '2px 8px', borderRadius: 99, alignSelf: 'flex-start' },
   noteBox:       { background: '#fffbeb', borderRadius: 10, padding: '8px 12px' },
   noteLabel:     { fontSize: 12, color: '#f59e0b', margin: '0 0 4px', fontWeight: 600 },
@@ -252,20 +252,20 @@ const s = {
   qBox:          { background: '#fdf6f0', borderRadius: 10, padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 4 },
   qLabel:        { fontSize: 12, color: '#4B230A', margin: 0, fontWeight: 600 },
   qText:         { fontSize: 14, color: '#2e1505', margin: 0, lineHeight: 1.55 },
-  farmerInfo:    { fontSize: 12, color: '#64748b', margin: 0 },
+  farmerInfo:    { fontSize: 12, color: '#7a6358', margin: 0 },
   actions:       { display: 'flex', gap: 8, flexWrap: 'wrap' },
   btnReview:     { padding: '9px 12px', fontSize: 13, fontWeight: 600, background: '#fdf6f0', color: '#4B230A', border: '1px solid #f5d5b0', borderRadius: 10, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 },
   btnKnowledge:  { flex: 1, justifyContent: 'center', padding: '9px 12px', fontSize: 13, fontWeight: 700, background: '#4B230A', color: '#fff', border: 'none', borderRadius: 10, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 },
   overlay:       { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', zIndex: 60, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: 0 },
   modal:         { background: '#fff', width: '100%', maxWidth: 520, maxHeight: '92dvh', borderRadius: '18px 18px 0 0', display: 'flex', flexDirection: 'column', boxShadow: '0 -4px 24px rgba(0,0,0,0.18)' },
-  modalHead:     { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px', borderBottom: '1px solid #f1f5f9' },
-  modalTitle:    { fontSize: 16, fontWeight: 700, color: '#0f172a' },
-  modalClose:    { background: 'none', border: 'none', cursor: 'pointer', color: '#64748b', display: 'flex' },
+  modalHead:     { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px', borderBottom: '1px solid #f5ece4' },
+  modalTitle:    { fontSize: 16, fontWeight: 700, color: '#0b1c30' },
+  modalClose:    { background: 'none', border: 'none', cursor: 'pointer', color: '#7a6358', display: 'flex' },
   modalBody:     { padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 8, overflowY: 'auto' },
-  modalHint:     { fontSize: 13, color: '#64748b', margin: '0 0 4px', lineHeight: 1.5 },
-  fieldLabel:    { fontSize: 13, fontWeight: 600, color: '#0f172a', marginTop: 4 },
-  textarea:      { width: '100%', boxSizing: 'border-box', border: '1px solid #e2e8f0', borderRadius: 10, padding: '10px 12px', fontSize: 14, fontFamily: "'Noto Sans', sans-serif", color: '#0f172a', resize: 'vertical', outline: 'none', lineHeight: 1.5 },
-  modalFoot:     { display: 'flex', gap: 10, padding: '12px 16px', borderTop: '1px solid #f1f5f9' },
-  btnCancel:     { flex: 1, padding: '11px', fontSize: 14, fontWeight: 600, background: '#f1f5f9', color: '#64748b', border: 'none', borderRadius: 12, cursor: 'pointer' },
+  modalHint:     { fontSize: 13, color: '#7a6358', margin: '0 0 4px', lineHeight: 1.5 },
+  fieldLabel:    { fontSize: 13, fontWeight: 600, color: '#0b1c30', marginTop: 4 },
+  textarea:      { width: '100%', boxSizing: 'border-box', border: '1px solid #f0e0d0', borderRadius: 10, padding: '10px 12px', fontSize: 14, fontFamily: "'Noto Sans', sans-serif", color: '#0b1c30', resize: 'vertical', outline: 'none', lineHeight: 1.5 },
+  modalFoot:     { display: 'flex', gap: 10, padding: '12px 16px', borderTop: '1px solid #f5ece4' },
+  btnCancel:     { flex: 1, padding: '11px', fontSize: 14, fontWeight: 600, background: '#f5ece4', color: '#7a6358', border: 'none', borderRadius: 12, cursor: 'pointer' },
   btnSave:       { flex: 2, padding: '11px', fontSize: 14, fontWeight: 700, background: '#4B230A', color: '#fff', border: 'none', borderRadius: 12, cursor: 'pointer' },
 }

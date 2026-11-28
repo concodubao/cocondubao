@@ -29,7 +29,7 @@ function WaveVisualizer({ volume, isListening, isProcessing }) {
       {Array.from({ length: BAR_COUNT }, (_, i) => (
         <div key={i} style={{
           width: isListening ? 4 : 3, height: barHeight(i), borderRadius: 99,
-          background: isListening ? `rgba(22,163,74,${0.4 + (volume/100)*0.6})` : isProcessing ? '#86efac' : '#e2e8f0',
+          background: isListening ? `rgba(22,163,74,${0.4 + (volume/100)*0.6})` : isProcessing ? '#86efac' : '#f0e0d0',
           transition: 'height 0.08s ease, background 0.2s',
           animation: isProcessing ? `wave-${i % 5} 0.8s ease-in-out infinite` : 'none',
           animationDelay: isProcessing ? `${i * 0.04}s` : '0s',
@@ -59,7 +59,7 @@ function MicButton({ isListening, isProcessing, onStart, onStop }) {
         aria-label={label} aria-pressed={isListening}>
         {icon}
       </button>
-      <p style={{ fontSize: 16, color: isListening ? '#ef4444' : '#64748b', margin: 0, fontWeight: isListening ? 600 : 400, transition: 'color 0.2s' }}>
+      <p style={{ fontSize: 16, color: isListening ? '#ef4444' : '#7a6358', margin: 0, fontWeight: isListening ? 600 : 400, transition: 'color 0.2s' }}>
         {label}
       </p>
     </div>
@@ -79,10 +79,10 @@ function CountdownBar({ isListening, maxSeconds = 30 }) {
   const color = seconds < 10 ? '#ef4444' : seconds < 20 ? '#f59e0b' : '#4B230A'
   return (
     <div style={{ width: '100%', padding: '0 8px' }}>
-      <div style={{ height: 4, background: '#e2e8f0', borderRadius: 99, overflow: 'hidden' }}>
+      <div style={{ height: 4, background: '#f0e0d0', borderRadius: 99, overflow: 'hidden' }}>
         <div style={{ height: '100%', width: `${pct}%`, background: color, borderRadius: 99, transition: 'width 1s linear, background 0.3s' }} />
       </div>
-      <p style={{ textAlign: 'center', fontSize: 13, color, margin: '6px 0 0', fontWeight: 600 }}>{seconds}s</p>
+      <p style={{ textAlign: 'center', fontSize: 14, color, margin: '6px 0 0', fontWeight: 600 }}>{seconds}s</p>
     </div>
   )
 }
@@ -128,7 +128,7 @@ export default function VoiceRecord() {
         <div style={styles.displayArea}>
           <div style={{
             ...styles.textBox,
-            borderColor: isListening ? '#f5d5b0' : hasResult ? '#4B230A' : '#e2e8f0',
+            borderColor: isListening ? '#f5d5b0' : hasResult ? '#4B230A' : '#f0e0d0',
             background:  hasResult ? '#fdf6f0' : '#fdf8f5',
           }} role="region" aria-label="Text nhận dạng" aria-live="polite">
             {!displayText && !isListening && !isProcessing && (
@@ -136,8 +136,8 @@ export default function VoiceRecord() {
             )}
             {displayText && (
               <p style={styles.transcriptText}>
-                {transcript && <span style={{ color: '#0f172a' }}>{transcript}</span>}
-                {interimText && <span style={{ color: '#64748b', fontStyle: 'italic' }}>{transcript ? ' ' : ''}{interimText}</span>}
+                {transcript && <span style={{ color: '#0b1c30' }}>{transcript}</span>}
+                {interimText && <span style={{ color: '#7a6358', fontStyle: 'italic' }}>{transcript ? ' ' : ''}{interimText}</span>}
               </p>
             )}
             {isProcessing && <p style={styles.processingText} aria-live="assertive">Đang nhận dạng giọng nói...</p>}
@@ -149,7 +149,7 @@ export default function VoiceRecord() {
 
           {mode === 'mediarecorder' && !isListening && !transcript && !error && (
             <div style={styles.infoBox}>
-              <span style={{ fontSize: 13, color: '#1d4ed8', lineHeight: 1.5 }}>
+              <span style={{ fontSize: 14, color: '#1d4ed8', lineHeight: 1.5 }}>
                 Trên iPhone: nhấn mic → nói → nhấn dừng. App sẽ gửi giọng nói lên server để nhận dạng.
               </span>
             </div>
@@ -183,22 +183,22 @@ export default function VoiceRecord() {
 }
 
 const styles = {
-  page:           { height: '100dvh', display: 'flex', flexDirection: 'column', background: '#fff', fontFamily: "'Noto Sans', sans-serif", maxWidth: 480, margin: '0 auto' },
-  header:         { display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', background: '#fff', borderBottom: '1px solid #e2e8f0', position: 'sticky', top: 0, zIndex: 10 },
-  iconBtn:        { width: 44, height: 44, background: 'none', border: 'none', cursor: 'pointer', color: '#64748b', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 12 },
-  headerTitle:    { flex: 1, fontSize: 17, fontWeight: 700, color: '#0f172a' },
-  modeTag:        { fontSize: 10, color: '#64748b', background: '#f1f5f9', padding: '2px 6px', borderRadius: 4 },
+  page:           { height: '100dvh', display: 'flex', flexDirection: 'column', background: '#fff', fontFamily: "'Noto Sans', sans-serif", width: '100%', maxWidth: 480, margin: '0 auto' },
+  header:         { display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', background: '#fff', borderBottom: '1px solid #f0e0d0', position: 'sticky', top: 0, zIndex: 10 },
+  iconBtn:        { width: 48, height: 48, background: 'none', border: 'none', cursor: 'pointer', color: '#7a6358', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 12 },
+  headerTitle:    { flex: 1, fontSize: 17, fontWeight: 700, color: '#0b1c30' },
+  modeTag:        { fontSize: 14, color: '#7a6358', background: '#f5ece4', padding: '2px 6px', borderRadius: 4 },
   main:           { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: '20px 20px 0' },
   displayArea:    { display: 'flex', flexDirection: 'column', gap: 12 },
   micArea:        { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18, paddingBottom: 'max(36px, env(safe-area-inset-bottom))' },
   textBox:        { width: '100%', minHeight: 130, border: '2px solid', borderRadius: 16, padding: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'border-color 0.3s, background 0.3s', boxSizing: 'border-box' },
-  placeholder:    { fontSize: 15, color: '#64748b', textAlign: 'center', margin: 0, lineHeight: 1.6 },
+  placeholder:    { fontSize: 15, color: '#7a6358', textAlign: 'center', margin: 0, lineHeight: 1.6 },
   transcriptText: { fontSize: 18, lineHeight: 1.7, margin: 0, wordBreak: 'break-word', textAlign: 'left' },
   processingText: { fontSize: 15, color: '#f59e0b', margin: 0, fontStyle: 'italic' },
   errorBox:       { width: '100%', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 12, padding: '12px 16px', fontSize: 15, color: '#ef4444', lineHeight: 1.5 },
   infoBox:        { width: '100%', background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 12, padding: '12px 16px' },
   actionRow:      { display: 'flex', gap: 10, width: '100%' },
-  btnRetry:       { flex: 1, padding: '14px', fontSize: 16, background: '#fff', border: '1.5px solid #e2e8f0', borderRadius: 14, cursor: 'pointer', color: '#0f172a', fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  btnRetry:       { flex: 1, padding: '14px', fontSize: 16, background: '#fff', border: '1.5px solid #f0e0d0', borderRadius: 14, cursor: 'pointer', color: '#0b1c30', fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 },
   btnConfirm:     { flex: 2, padding: '14px', fontSize: 17, background: '#4B230A', color: '#fff', border: 'none', borderRadius: 14, cursor: 'pointer', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  hint:           { fontSize: 14, color: '#64748b', textAlign: 'center', margin: 0, lineHeight: 1.6 },
+  hint:           { fontSize: 14, color: '#7a6358', textAlign: 'center', margin: 0, lineHeight: 1.6 },
 }

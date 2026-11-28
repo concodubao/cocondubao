@@ -10,7 +10,7 @@ const ACTION = {
   change_role:  { label: 'Đổi vai trò',     Icon: UserCog,  color: '#7c3aed', bg: '#f5f3ff' },
   reset_pin:    { label: 'Đặt lại PIN',     Icon: KeyRound, color: '#d97706', bg: '#fffbeb' },
   create_staff: { label: 'Tạo nhân sự',     Icon: UserPlus, color: '#0369a1', bg: '#eff6ff' },
-  update_user:  { label: 'Cập nhật',        Icon: FileText, color: '#64748b', bg: '#f1f5f9' },
+  update_user:  { label: 'Cập nhật',        Icon: FileText, color: '#7a6358', bg: '#f5ece4' },
 }
 
 export default function AuditLog() {
@@ -44,9 +44,9 @@ export default function AuditLog() {
         )}
 
         {isLoading ? (
-          <p style={{ textAlign: 'center', color: '#64748b', padding: 24 }}>Đang tải...</p>
+          <p style={{ textAlign: 'center', color: '#7a6358', padding: 24 }}>Đang tải...</p>
         ) : logs.length === 0 ? (
-          <p style={{ textAlign: 'center', color: '#64748b', padding: 24 }}>
+          <p style={{ textAlign: 'center', color: '#7a6358', padding: 24 }}>
             {ready ? 'Chưa có thao tác nào được ghi lại.' : ''}
           </p>
         ) : (
@@ -60,13 +60,13 @@ export default function AuditLog() {
                     <Icon size={16} color={cfg.color} strokeWidth={2} />
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <p style={{ fontSize: 14, color: '#0f172a', margin: 0 }}>
+                    <p style={{ fontSize: 14, color: '#0b1c30', margin: 0 }}>
                       <b>{log.admin_name || 'Admin'}</b> · <span style={{ color: cfg.color, fontWeight: 600 }}>{cfg.label}</span>
                       {log.target_name ? <> → {log.target_name}</> : null}
                     </p>
-                    {log.detail && <p style={{ fontSize: 12, color: '#64748b', margin: '2px 0 0' }}>{log.detail}</p>}
+                    {log.detail && <p style={{ fontSize: 12, color: '#7a6358', margin: '2px 0 0' }}>{log.detail}</p>}
                   </div>
-                  <span style={{ fontSize: 11, color: '#94a3b8', flexShrink: 0 }}>
+                  <span style={{ fontSize: 11, color: '#85695c', flexShrink: 0 }}>
                     {new Date(log.created_at).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
                   </span>
                 </div>
@@ -81,11 +81,11 @@ export default function AuditLog() {
 
 const s = {
   page:     { minHeight: '100dvh', display: 'flex', flexDirection: 'column', background: '#fdf8f5', fontFamily: "'Noto Sans', sans-serif", maxWidth: 880, margin: '0 auto', width: '100%' },
-  header:   { display: 'flex', alignItems: 'center', gap: 8, padding: '12px 16px', background: '#fff', borderBottom: '1px solid #f1f5f9', position: 'sticky', top: 0, zIndex: 10, boxShadow: '0 1px 6px rgba(0,0,0,0.04)' },
-  iconBtn:  { width: 40, height: 40, background: 'none', border: 'none', cursor: 'pointer', color: '#64748b', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
+  header:   { display: 'flex', alignItems: 'center', gap: 8, padding: '12px 16px', background: '#fff', borderBottom: '1px solid #f5ece4', position: 'sticky', top: 0, zIndex: 10, boxShadow: '0 1px 6px rgba(0,0,0,0.04)' },
+  iconBtn:  { width: 40, height: 40, background: 'none', border: 'none', cursor: 'pointer', color: '#7a6358', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
   title:    { fontSize: 18, fontWeight: 800, color: '#0b1c30', margin: 0 },
   main:     { flex: 1, padding: '14px' },
   notice:   { fontSize: 13, color: '#92400e', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 10, padding: '10px 12px', marginBottom: 12, lineHeight: 1.5 },
-  row:      { display: 'flex', alignItems: 'flex-start', gap: 10, background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: '10px 12px' },
+  row:      { display: 'flex', alignItems: 'flex-start', gap: 10, background: '#fff', border: '1px solid #f0e0d0', borderRadius: 12, padding: '10px 12px' },
   iconWrap: { width: 32, height: 32, borderRadius: 9, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
 }

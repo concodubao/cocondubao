@@ -2,122 +2,27 @@
 
 /* ─── Stitch Design Tokens ───────────────────────────────── */
 @theme {
-  /* Brand colors */
-  --color-primary:                  #4B230A;
-  --color-on-primary:               #ffffff;
-  --color-primary-container:        #6b3410;
-  --color-on-primary-container:     #f7fff2;
-  --color-primary-fixed:            #7ffc97;
-  --color-primary-fixed-dim:        #62df7d;
-  --color-on-primary-fixed:         #002109;
-  --color-on-primary-fixed-variant: #005320;
-  --color-inverse-primary:          #62df7d;
-  --color-surface-tint:             #006e2d;
+  /* Bảng màu Cò Con — CHỈ những màu app thật sự dùng (2026-11-28). Class Tailwind:
+     bg-brand, text-muted, border-line, from-brand-light… Màu ngoài bảng (vàng mẹo,
+     xanh thời tiết, tím vision) vẫn để hex tại chỗ. Inline style/prop icon (lucide
+     color="…") vẫn dùng hex vì var() không chắc chạy trong thuộc tính SVG. */
+  --color-brand:         #4B230A; /* Nâu thương hiệu: nút chính, chữ nhấn, icon active */
+  --color-brand-dark:    #2e1505; /* Nâu đậm: cuối gradient, chữ trên nền nâu nhạt */
+  --color-brand-light:   #6b3410; /* Nâu sáng: đầu gradient nút/bong bóng chat */
+  --color-surface:       #fdf8f5; /* Nền trang (kem) */
+  --color-surface-tint:  #fdf6f0; /* Nền nhấn nhẹ: tab đang chọn, badge, ô nổi */
+  --color-ink:           #0b1c30; /* Chữ chính (17:1 trên nền trắng) */
+  --color-muted-strong:  #6b4c3b; /* Chữ phụ cần rõ (7.7:1) */
+  --color-muted:         #7a6358; /* Chữ phụ / icon phụ (5.6:1 trên trắng, 5.3:1 trên kem) */
+  --color-subtle:        #85695c; /* Chữ mờ nhất còn đạt AA: placeholder, ngày giờ (4.8:1 trên kem) */
+  --color-line:          #f0e0d0; /* Viền thẻ / ô nhập */
+  --color-line-soft:     #f5ece4; /* Viền/ngăn cách rất nhẹ, nền hover */
+  --color-line-accent:   #f5d5b0; /* Viền nhấn ấm (badge, nút phụ) */
+  --color-line-strong:   #d4b8a8; /* Viền đậm hơn / icon trang trí — KHÔNG dùng cho chữ (1.9:1) */
+  --color-danger:        #ef4444; /* Đỏ cảnh báo: nút ghi âm, chấm lỗi, badge */
+  --color-danger-bg:     #fef2f2; /* Nền cảnh báo đỏ nhạt */
 
-  --color-secondary:                #855300;
-  --color-on-secondary:             #ffffff;
-  --color-secondary-container:      #fea619;
-  --color-on-secondary-container:   #684000;
-  --color-secondary-fixed:          #ffddb8;
-  --color-secondary-fixed-dim:      #ffb95f;
-  --color-on-secondary-fixed:       #2a1700;
-  --color-on-secondary-fixed-variant: #653e00;
-
-  --color-tertiary:                 #00628d;
-  --color-on-tertiary:              #ffffff;
-  --color-tertiary-container:       #007cb1;
-  --color-on-tertiary-container:    #fcfcff;
-  --color-tertiary-fixed:           #c9e6ff;
-  --color-tertiary-fixed-dim:       #89ceff;
-  --color-on-tertiary-fixed:        #001e2f;
-  --color-on-tertiary-fixed-variant:#004c6e;
-
-  --color-error:                    #ba1a1a;
-  --color-on-error:                 #ffffff;
-  --color-error-container:          #ffdad6;
-  --color-on-error-container:       #93000a;
-
-  --color-surface:                  #fdf8f5;
-  --color-surface-dim:              #cbdbf5;
-  --color-surface-bright:           #fdf8f5;
-  --color-surface-variant:          #d3e4fe;
-  --color-on-surface:               #0b1c30;
-  --color-on-surface-variant:       #4a3328;
-  --color-surface-container-lowest: #ffffff;
-  --color-surface-container-low:    #eff4ff;
-  --color-surface-container:        #f0e0d0;
-  --color-surface-container-high:   #dce9ff;
-  --color-surface-container-highest:#d3e4fe;
-  --color-inverse-surface:          #213145;
-  --color-inverse-on-surface:       #eaf1ff;
-
-  --color-outline:                  #7a6358;
-  --color-outline-variant:          #d4b8a8;
-
-  --color-background:               #fdf8f5;
-  --color-on-background:            #0b1c30;
-
-  /* Semantic shortcuts — bảng màu thương hiệu Cò Con */
-  --color-ink-black:                #0F172A;
-  --color-text-ink:                 #0b1c30;
-  --color-text-muted:               #6b7280;
-  --color-surface-card:             #ffffff;
-  --color-border-warm:              #f0e0d0;
-  --color-accent-blue:              #00628d;
-  --color-seedling-light:           #e8f5e9;
-  --color-rice-green-dark:          #2e7d32;
-  --color-harvest-cream:            #fff8e8;
-  --color-harvest-amber:            #f59e0b;
-  --color-pest-alert:               #c62828;
-  --color-pest-alert-light:         #fde8e8;
-  --color-sun-glare-bg:             #F8FAFC;
-  --color-tab-active-bg:            #fdf6f0;
-  --color-badge:                    #d32f2f;
-  --color-push-info:                #e3f2fd;
-  --color-push-border:              #90caf9;
-  --color-push-blue:                #1565c0;
-
-  /* Spacing */
-  --spacing-margin-safe:    20px;
-  --spacing-stack-gap:      24px;
-  --spacing-gutter-card:    16px;
-  --spacing-touch-target-min: 48px;
-  --spacing-mic-button-lg:  128px;
-
-  /* Border radius */
-  --radius-DEFAULT: 0.25rem;
-  --radius-lg:      0.5rem;
-  --radius-xl:      0.75rem;
-  --radius-full:    9999px;
-
-  /* Typography */
   --font-sans: 'Noto Sans', system-ui, sans-serif;
-
-  --text-display-lg:         28px;
-  --text-display-lg--line-height: 36px;
-  --text-display-lg--font-weight: 800;
-  --text-display-lg--letter-spacing: -0.5px;
-
-  --text-headline-lg-mobile: 24px;
-  --text-headline-lg-mobile--line-height: 32px;
-  --text-headline-lg-mobile--font-weight: 800;
-
-  --text-headline-md:        20px;
-  --text-headline-md--line-height: 28px;
-  --text-headline-md--font-weight: 700;
-
-  --text-body-bold:          18px;
-  --text-body-bold--line-height: 28px;
-  --text-body-bold--font-weight: 700;
-
-  --text-body-reading:       19px;
-  --text-body-reading--line-height: 34px;
-  --text-body-reading--font-weight: 400;
-
-  --text-label-caps:         14px;
-  --text-label-caps--line-height: 18px;
-  --text-label-caps--font-weight: 600;
-  --text-label-caps--letter-spacing: 0.5px;
 }
 
 /* ─── Material Symbols config ────────────────────────────── */
@@ -168,13 +73,19 @@ body {
   flex-direction: column;
 }
 
+/* Trang bọc `max-w-[480px] mx-auto` là flex item của #root: margin auto làm nó CO theo
+   nội dung thay vì giãn đủ màn → có trang hẹp hơn màn (header lệch), có trang RỘNG hơn
+   (ChatMain 378px trên máy 360px, bị `overflow-x: clip` cắt mất nút). Ép giãn đủ chiều
+   ngang cho mọi trang; trang dùng inline style thì tự đặt width: '100%'. */
+#root > .mx-auto { width: 100%; }
+
 p { margin: 0; }
 h1, h2, h3, h4 { margin: 0; }
 
 /* ─── Scrollbar ─────────────────────────────────────────── */
 ::-webkit-scrollbar { width: 4px; height: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 99px; }
+::-webkit-scrollbar-thumb { background: #f0e0d0; border-radius: 99px; }
 
 /* ─── Button + Input reset (trong @layer base để Tailwind utilities override được) */
 @layer base {
@@ -231,13 +142,14 @@ h1, h2, h3, h4 { margin: 0; }
   0%   { background-position: -400px 0; }
   100% { background-position:  400px 0; }
 }
+/* Toast hiện ở ĐẦU màn (không che thanh nhập câu hỏi / nút Gửi lại ở đáy) */
 @keyframes toastIn {
-  from { transform: translateX(110%); opacity: 0; }
-  to   { transform: translateX(0);    opacity: 1; }
+  from { transform: translateY(-120%); opacity: 0; }
+  to   { transform: translateY(0);     opacity: 1; }
 }
 @keyframes toastOut {
-  from { transform: translateX(0);    opacity: 1; }
-  to   { transform: translateX(110%); opacity: 0; }
+  from { transform: translateY(0);     opacity: 1; }
+  to   { transform: translateY(-120%); opacity: 0; }
 }
 @keyframes micPulse {
   0%   { transform: scale(1);    opacity: 0.5; }
@@ -254,7 +166,7 @@ h1, h2, h3, h4 { margin: 0; }
 
 /* ─── Skeleton ───────────────────────────────────────────── */
 .skeleton {
-  background: linear-gradient(90deg,#f1f5f9 25%,#e2e8f0 50%,#f1f5f9 75%);
+  background: linear-gradient(90deg,#f5ece4 25%,#f0e0d0 50%,#f5ece4 75%);
   background-size: 400px 100%;
   animation: shimmer 1.4s ease infinite;
   border-radius: 8px;

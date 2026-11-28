@@ -71,7 +71,7 @@ function PostCard({ post, onLike, onDelete, currentUserId }) {
   }
 
   return (
-    <div className="bg-white border border-[#f0e0d0] rounded-[20px] p-4 flex flex-col gap-3
+    <div className="bg-white border border-line rounded-[20px] p-4 flex flex-col gap-3
                     shadow-[0_2px_8px_rgba(0,0,0,0.04)] active:scale-[0.99] transition-transform cursor-pointer"
          onClick={() => navigate(`/community/${post.id}`)}>
 
@@ -80,17 +80,17 @@ function PostCard({ post, onLike, onDelete, currentUserId }) {
         <Avatar name={post.users?.name} role={post.users?.role} />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-[15px] font-bold text-[#0b1c30] leading-tight">
+            <span className="text-[15px] font-bold text-ink leading-tight">
               {post.users?.name || 'Nông dân'}
             </span>
             {badge && (
-              <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded-md"
+              <span className="text-[14px] font-semibold px-1.5 py-0.5 rounded-md"
                     style={{ background: badge.bg, color: badge.color }}>
                 {badge.label}
               </span>
             )}
           </div>
-          <div className="text-[12px] text-[#64748b] mt-0.5">
+          <div className="text-[14px] text-muted mt-0.5">
             {post.users?.village && `${post.users.village} · `}{timeAgo(post.created_at)}
           </div>
         </div>
@@ -98,8 +98,8 @@ function PostCard({ post, onLike, onDelete, currentUserId }) {
           <button
             onClick={e => { e.stopPropagation(); onDelete(post.id) }}
             aria-label="Xóa bài"
-            className="w-8 h-8 flex items-center justify-center rounded-xl text-[#64748b]
-                       hover:bg-[#fef2f2] hover:text-[#ef4444] transition-colors"
+            className="w-8 h-8 flex items-center justify-center rounded-xl text-muted
+                       hover:bg-danger-bg hover:text-danger transition-colors"
           >
             <span className="material-symbols-outlined text-[18px]">delete</span>
           </button>
@@ -109,8 +109,8 @@ function PostCard({ post, onLike, onDelete, currentUserId }) {
             disabled={reported}
             aria-label="Báo cáo bài đăng"
             title="Báo cáo bài xấu"
-            className="w-8 h-8 flex items-center justify-center rounded-xl text-[#94a3b8]
-                       hover:bg-[#fef2f2] hover:text-[#ef4444] transition-colors disabled:opacity-50"
+            className="w-8 h-8 flex items-center justify-center rounded-xl text-subtle
+                       hover:bg-danger-bg hover:text-danger transition-colors disabled:opacity-50"
           >
             <span className="material-symbols-outlined text-[18px]">{reported ? 'flag' : 'outlined_flag'}</span>
           </button>
@@ -118,12 +118,12 @@ function PostCard({ post, onLike, onDelete, currentUserId }) {
       </div>
 
       {/* Content */}
-      <p className="text-[15px] text-[#0b1c30] leading-relaxed m-0 line-clamp-4">{post.content}</p>
+      <p className="text-[15px] text-ink leading-relaxed m-0 line-clamp-4">{post.content}</p>
 
       {/* Image */}
       {post.image_url && (
         <img src={post.image_url} alt="Ảnh bài đăng"
-          className="w-full max-h-64 object-cover rounded-2xl border border-[#f0e0d0]" />
+          className="w-full max-h-64 object-cover rounded-2xl border border-line" />
       )}
 
       {/* Crop tags */}
@@ -132,8 +132,8 @@ function PostCard({ post, onLike, onDelete, currentUserId }) {
           {post.crop_tags.map(tag => {
             const c = CROP_OPTIONS.find(o => o.id === tag)
             return (
-              <span key={tag} className="text-[12px] font-semibold px-2.5 py-0.5 rounded-full
-                                         bg-[#fdf6f0] text-[#2e1505]">
+              <span key={tag} className="text-[14px] font-semibold px-2.5 py-0.5 rounded-full
+                                         bg-surface-tint text-brand-dark">
                 #{c?.label || tag}
               </span>
             )
@@ -142,13 +142,13 @@ function PostCard({ post, onLike, onDelete, currentUserId }) {
       )}
 
       {/* Footer actions */}
-      <div className="flex items-center gap-2 pt-2.5 border-t border-[#f1f5f9]">
+      <div className="flex items-center gap-2 pt-2.5 border-t border-line-soft">
         <button
           onClick={handleLike}
-          className="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[13px] font-bold transition-colors"
+          className="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[14px] font-bold transition-colors"
           style={{
             background: likedByMe ? '#fff8e8' : '#fdf8f5',
-            color:      likedByMe ? '#855300' : '#64748b',
+            color:      likedByMe ? '#855300' : '#7a6358',
             border:     `1.5px solid ${likedByMe ? '#fde68a' : '#f0e0d0'}`,
           }}
           aria-label={likedByMe ? 'Bỏ chúc mừng' : 'Chúc mừng'}
@@ -162,8 +162,8 @@ function PostCard({ post, onLike, onDelete, currentUserId }) {
 
         <button
           onClick={e => { e.stopPropagation(); navigate(`/community/${post.id}`) }}
-          className="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[13px] font-semibold
-                     text-[#64748b] bg-[#fdf8f5] border-[1.5px] border-[#f0e0d0]"
+          className="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[14px] font-semibold
+                     text-muted bg-surface border-[1.5px] border-line"
           aria-label="Bình luận"
         >
           <span className="material-symbols-outlined text-[18px]">chat_bubble_outline</span>
@@ -226,19 +226,19 @@ function NewPostSheet({ onClose, onPosted, user }) {
          style={{ animation: 'slideUp 0.22s cubic-bezier(0.32,0.72,0,1)' }}>
 
       {/* ── Header — nút Hủy (trái) + tiêu đề (giữa) + nút Đăng (phải) ── */}
-      <header className="flex items-center justify-between px-4 py-3 border-b border-[#f1f5f9] flex-shrink-0">
+      <header className="flex items-center justify-between px-4 py-3 border-b border-line-soft flex-shrink-0">
         <button onClick={onClose}
-          className="text-[15px] font-semibold text-[#7a6358] py-1 px-2 -ml-2">
+          className="text-[15px] font-semibold text-muted py-1 px-2 -ml-2">
           Hủy
         </button>
-        <span className="text-[16px] font-extrabold text-[#0b1c30]">Đăng bài mới</span>
+        <span className="text-[16px] font-extrabold text-ink">Đăng bài mới</span>
         <button
           onClick={handleSubmit}
           disabled={!canPost || loading}
           className="h-9 px-5 rounded-full text-[14px] font-bold transition-all"
           style={{
             background: canPost && !loading ? '#4B230A' : '#f0e0d0',
-            color:      canPost && !loading ? '#fff' : '#64748b',
+            color:      canPost && !loading ? '#fff' : '#7a6358',
           }}>
           {loading ? 'Đăng...' : 'Đăng'}
         </button>
@@ -253,8 +253,8 @@ function NewPostSheet({ onClose, onPosted, user }) {
             <span className="text-white text-[16px] font-bold">{initials}</span>
           </div>
           <div>
-            <div className="text-[15px] font-bold text-[#0b1c30]">{user?.name || 'Bạn'}</div>
-            {user?.village && <div className="text-[12px] text-[#64748b]">{user.village}</div>}
+            <div className="text-[15px] font-bold text-ink">{user?.name || 'Bạn'}</div>
+            {user?.village && <div className="text-[14px] text-muted">{user.village}</div>}
           </div>
         </div>
 
@@ -266,14 +266,14 @@ function NewPostSheet({ onClose, onPosted, user }) {
           onChange={e => setContent(e.target.value)}
           placeholder="Chia sẻ kinh nghiệm, câu hỏi, hoặc mẹo canh tác với bà con..."
           maxLength={1000}
-          className="w-full px-4 py-2 text-[16px] text-[#0b1c30] leading-relaxed
+          className="w-full px-4 py-2 text-[16px] text-ink leading-relaxed
                      resize-none outline-none bg-white min-h-[140px]"
           style={{ fontFamily: "'Noto Sans', sans-serif" }}
         />
 
         {/* Char count */}
         <div className="px-4 pb-2 text-right">
-          <span className="text-[12px]" style={{ color: remaining < 50 ? '#ef4444' : '#c4a898' }}>
+          <span className="text-[14px]" style={{ color: remaining < 50 ? '#ef4444' : '#c4a898' }}>
             {remaining}
           </span>
         </div>
@@ -282,7 +282,7 @@ function NewPostSheet({ onClose, onPosted, user }) {
         {imagePreview && (
           <div className="relative mx-4 mb-3">
             <img src={imagePreview} alt="Ảnh xem trước"
-              className="w-full max-h-56 object-cover rounded-2xl border border-[#f0e0d0]" />
+              className="w-full max-h-56 object-cover rounded-2xl border border-line" />
             <button onClick={() => { setImage(null); setPreview(null) }}
               className="absolute top-2 right-2 w-8 h-8 bg-black/60 rounded-full
                          flex items-center justify-center backdrop-blur-sm">
@@ -292,17 +292,17 @@ function NewPostSheet({ onClose, onPosted, user }) {
         )}
 
         {/* Divider */}
-        <div className="mx-4 border-t border-[#f1f5f9] my-2" />
+        <div className="mx-4 border-t border-line-soft my-2" />
 
         {/* Crop tags */}
         <div className="px-4 pb-3">
-          <p className="text-[13px] font-bold text-[#7a6358] mb-2.5">Thẻ cây trồng</p>
+          <p className="text-[14px] font-bold text-muted mb-2.5">Thẻ cây trồng</p>
           <div className="flex gap-2 flex-wrap">
             {CROP_OPTIONS.map(c => {
               const active = crops.includes(c.id)
               return (
                 <button key={c.id} onClick={() => toggleCrop(c.id)}
-                  className="px-3 py-1.5 text-[13px] font-semibold rounded-full border-[1.5px] transition-all"
+                  className="px-3 py-1.5 text-[14px] font-semibold rounded-full border-[1.5px] transition-all"
                   style={{
                     background:  active ? '#fdf6f0' : '#fdf8f5',
                     borderColor: active ? '#4B230A' : '#f0e0d0',
@@ -317,18 +317,18 @@ function NewPostSheet({ onClose, onPosted, user }) {
       </div>
 
       {/* ── Toolbar dưới cùng — không bị keyboard che vì ở đây không dùng fixed ── */}
-      <div className="border-t border-[#f1f5f9] px-4 py-3 flex items-center gap-3 flex-shrink-0"
+      <div className="border-t border-line-soft px-4 py-3 flex items-center gap-3 flex-shrink-0"
            style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
         <input ref={fileRef} type="file" accept="image/*" onChange={handleImage} className="hidden" />
         <button onClick={() => fileRef.current?.click()}
-          className="flex items-center gap-1.5 text-[13px] font-semibold text-[#4B230A]
-                     px-3 py-2 rounded-xl bg-[#fdf6f0]">
+          className="flex items-center gap-1.5 text-[14px] font-semibold text-brand
+                     px-3 py-2 rounded-xl bg-surface-tint">
           <span className="material-symbols-outlined text-[18px]">photo_camera</span>
           {image ? 'Đổi ảnh' : 'Thêm ảnh'}
         </button>
         {image && (
           <button onClick={() => { setImage(null); setPreview(null) }}
-            className="text-[12px] text-[#64748b] underline">
+            className="text-[14px] text-muted underline">
             Xóa ảnh
           </button>
         )}
@@ -383,22 +383,22 @@ export default function Community() {
   }
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#fdf8f5] max-w-[480px] mx-auto">
+    <div className="min-h-dvh flex flex-col bg-surface max-w-[480px] mx-auto">
 
       {/* Header */}
       <header className="sticky top-0 z-10 flex items-center gap-3 px-4 py-3
-                         bg-white border-b border-[#f1f5f9] shadow-[0_1px_6px_rgba(0,0,0,0.04)]">
+                         bg-white border-b border-line-soft shadow-[0_1px_6px_rgba(0,0,0,0.04)]">
         <img src="/cocon-icon-bg.png" alt="" className="w-9 h-9 rounded-full object-cover flex-shrink-0" />
         <div className="flex-1 min-w-0">
-          <h1 className="text-[18px] font-extrabold text-[#0b1c30] m-0 leading-tight">Cộng đồng nhà nông</h1>
-          <p className="text-[12px] text-[#64748b] m-0">Chia sẻ kinh nghiệm cùng bà con</p>
+          <h1 className="text-[18px] font-extrabold text-ink m-0 leading-tight">Cộng đồng nhà nông</h1>
+          <p className="text-[14px] text-muted m-0">Chia sẻ kinh nghiệm cùng bà con</p>
         </div>
       </header>
 
       <main className="flex-1 flex flex-col gap-3 px-4 py-3 pb-24">
 
         {isLoading && (
-          <div className="flex flex-col items-center gap-2 pt-16 text-[#64748b]">
+          <div className="flex flex-col items-center gap-2 pt-16 text-muted">
             <span className="material-symbols-outlined text-[40px] animate-spin">refresh</span>
             <p className="text-[14px]">Đang tải...</p>
           </div>
@@ -406,13 +406,13 @@ export default function Community() {
 
         {!isLoading && posts.length === 0 && (
           <div className="flex flex-col items-center gap-4 pt-16 text-center">
-            <span className="material-symbols-outlined text-[56px] text-[#e2e8f0]">groups</span>
+            <span className="material-symbols-outlined text-[56px] text-line">groups</span>
             <div>
-              <p className="text-[16px] font-bold text-[#0b1c30]">Chưa có bài đăng nào</p>
-              <p className="text-[13px] text-[#7a6358] mt-1">Hãy là người đầu tiên chia sẻ!</p>
+              <p className="text-[16px] font-bold text-ink">Chưa có bài đăng nào</p>
+              <p className="text-[14px] text-muted mt-1">Hãy là người đầu tiên chia sẻ!</p>
             </div>
             <button onClick={() => setShowCompose(true)}
-              className="px-6 py-2.5 bg-[#4B230A] text-white text-[14px] font-bold rounded-full">
+              className="min-h-[48px] px-6 py-2.5 bg-brand text-white text-[14px] font-bold rounded-full">
               Đăng bài ngay
             </button>
           </div>
@@ -432,26 +432,26 @@ export default function Community() {
           <button
             onClick={() => fetchNextPage()}
             disabled={isFetchingNextPage}
-            className="w-full py-3 text-[14px] font-semibold text-[#4B230A] bg-white
-                       border border-[#f0e0d0] rounded-2xl disabled:opacity-60"
+            className="w-full py-3 text-[14px] font-semibold text-brand bg-white
+                       border border-line rounded-2xl disabled:opacity-60"
           >
             {isFetchingNextPage ? 'Đang tải...' : 'Xem thêm bài viết'}
           </button>
         )}
       </main>
 
-      {/* FAB — Chia sẻ niềm vui (nổi trên bottom nav) */}
+      {/* FAB — Đăng bài — hỏi bà con hoặc chia sẻ kinh nghiệm (nổi trên bottom nav) */}
       {!showCompose && (
         <button
           onClick={() => setShowCompose(true)}
-          aria-label="Chia sẻ niềm vui"
-          className="fixed left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 px-5 h-12
-                     bg-gradient-to-br from-[#6b3410] to-[#4B230A] text-white text-[15px] font-bold
+          aria-label="Đăng bài"
+          className="fixed left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 px-6 h-12 whitespace-nowrap
+                     bg-gradient-to-br from-brand-light to-brand text-white text-[15px] font-bold
                      rounded-full shadow-[0_6px_20px_rgba(75,35,10,0.4)] active:scale-95 transition-transform"
           style={{ bottom: 'calc(80px + max(8px, env(safe-area-inset-bottom)))' }}
         >
           <span className="material-symbols-outlined text-[20px]">edit</span>
-          Chia sẻ niềm vui
+          Đăng bài
         </button>
       )}
 

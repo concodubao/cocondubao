@@ -153,7 +153,7 @@ function PhotoForm({ userId, sessionId, cropType }) {
             </div>
             <div style={{ textAlign: 'center' }}>
               <p style={{ ...styles.pickText, fontWeight: 600, color: '#2e1505', marginBottom: 4 }}>Nhấn để chụp ảnh</p>
-              <p style={{ ...styles.pickText, fontSize: 14, color: '#64748b' }}>hoặc chọn từ thư viện ảnh</p>
+              <p style={{ ...styles.pickText, fontSize: 14, color: '#7a6358' }}>hoặc chọn từ thư viện ảnh</p>
             </div>
           </div>
         ) : (
@@ -175,10 +175,10 @@ function PhotoForm({ userId, sessionId, cropType }) {
             aria-label={isListening ? 'Dừng ghi âm' : 'Nói để mô tả'}
             aria-pressed={isListening}
             style={{
-              display: 'flex', alignItems: 'center', gap: 6, padding: '7px 13px', borderRadius: 999,
+              display: 'flex', alignItems: 'center', gap: 6, minHeight: 44, padding: '0 16px', borderRadius: 999,
               border: '1.5px solid', borderColor: isListening ? '#fecaca' : '#f5d5b0',
               background: isListening ? '#fef2f2' : '#fdf6f0',
-              color: isListening ? '#ef4444' : '#4B230A', fontSize: 13, fontWeight: 600, cursor: 'pointer',
+              color: isListening ? '#ef4444' : '#4B230A', fontSize: 14, fontWeight: 600, cursor: 'pointer',
               ...(isListening ? { animation: 'pulse 1s infinite' } : {}),
             }}
           >
@@ -191,7 +191,7 @@ function PhotoForm({ userId, sessionId, cropType }) {
           style={styles.textarea} rows={3} aria-label="Mô tả thêm"
         />
         {(sttError || isProcessing) && (
-          <p style={{ fontSize: 13, color: sttError ? '#ba1a1a' : '#7c3aed', margin: '-6px 0 0' }}>
+          <p style={{ fontSize: 14, color: sttError ? '#ba1a1a' : '#7c3aed', margin: '-6px 0 0' }}>
             {isProcessing ? '⏳ Đang nhận dạng giọng nói...' : sttError}
           </p>
         )}
@@ -211,19 +211,19 @@ function PhotoForm({ userId, sessionId, cropType }) {
 }
 
 const styles = {
-  page:        { height: '100dvh', display: 'flex', flexDirection: 'column', background: '#fdf8f5', fontFamily: "'Noto Sans', sans-serif", maxWidth: 480, margin: '0 auto' },
-  header:      { display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', background: '#fff', borderBottom: '1px solid #e2e8f0' },
-  iconBtn:     { width: 44, height: 44, background: 'none', border: 'none', cursor: 'pointer', color: '#64748b', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 12 },
-  headerTitle: { fontSize: 17, fontWeight: 700, color: '#0f172a' },
+  page:        { height: '100dvh', display: 'flex', flexDirection: 'column', background: '#fdf8f5', fontFamily: "'Noto Sans', sans-serif", width: '100%', maxWidth: 480, margin: '0 auto' },
+  header:      { display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', background: '#fff', borderBottom: '1px solid #f0e0d0' },
+  iconBtn:     { width: 48, height: 48, background: 'none', border: 'none', cursor: 'pointer', color: '#7a6358', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 12 },
+  headerTitle: { fontSize: 17, fontWeight: 700, color: '#0b1c30' },
   main:        { flex: 1, padding: '16px', display: 'flex', flexDirection: 'column', gap: 14, paddingBottom: 'max(24px, env(safe-area-inset-bottom))' },
   pickArea:    { border: '2px dashed #f5d5b0', borderRadius: 20, padding: '32px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, cursor: 'pointer', background: '#fdf6f0', flex: 1, minHeight: 200 },
   pickIconWrap:{ width: 80, height: 80, borderRadius: 22, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid #f5d5b0', boxShadow: '0 2px 12px rgba(22,163,74,0.10)' },
-  pickText:    { fontSize: 16, color: '#64748b', textAlign: 'center', margin: 0, lineHeight: 1.6 },
-  preview:     { width: '100%', borderRadius: 16, objectFit: 'cover', flex: 1, minHeight: 200, maxHeight: 360, border: '1px solid #e2e8f0' },
+  pickText:    { fontSize: 16, color: '#7a6358', textAlign: 'center', margin: 0, lineHeight: 1.6 },
+  preview:     { width: '100%', borderRadius: 16, objectFit: 'cover', flex: 1, minHeight: 200, maxHeight: 360, border: '1px solid #f0e0d0' },
   removeBtn:   { position: 'absolute', top: 12, right: 12, background: 'rgba(0,0,0,0.55)', border: 'none', borderRadius: '50%', width: 38, height: 38, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' },
   retakeBtn:   { position: 'absolute', bottom: 12, right: 12, background: 'rgba(0,0,0,0.55)', color: '#fff', border: 'none', borderRadius: 10, padding: '7px 14px', fontSize: 14, cursor: 'pointer', fontWeight: 600 },
-  label:       { fontSize: 15, fontWeight: 600, color: '#0f172a' },
-  textarea:    { width: '100%', padding: '13px 14px', fontSize: 16, borderRadius: 12, border: '1.5px solid #e2e8f0', resize: 'none', outline: 'none', color: '#0f172a', background: '#fff', lineHeight: 1.6, textAlign: 'left', boxSizing: 'border-box' },
+  label:       { fontSize: 15, fontWeight: 600, color: '#0b1c30' },
+  textarea:    { width: '100%', padding: '13px 14px', fontSize: 16, borderRadius: 12, border: '1.5px solid #f0e0d0', resize: 'none', outline: 'none', color: '#0b1c30', background: '#fff', lineHeight: 1.6, textAlign: 'left', boxSizing: 'border-box' },
   error:       { color: '#ef4444', fontSize: 14, background: '#fef2f2', padding: '10px 14px', borderRadius: 10, margin: 0 },
   btnSend:     { padding: '15px', fontSize: 18, fontWeight: 700, background: '#4B230A', color: '#fff', border: 'none', borderRadius: 14, cursor: 'pointer', minHeight: 54 },
 }

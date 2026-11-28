@@ -59,7 +59,7 @@ function PageLoader() {
           background: 'linear-gradient(135deg,#4B230A,#2e1505)',
           animation: 'spin 0.8s linear infinite',
         }} />
-        <p style={{ fontSize: 14, color: '#94a3b8', margin: 0 }}>Đang tải...</p>
+        <p style={{ fontSize: 14, color: '#85695c', margin: 0 }}>Đang tải...</p>
       </div>
       <style>{`@keyframes spin { from{transform:rotate(0)} to{transform:rotate(360deg)} }`}</style>
     </div>

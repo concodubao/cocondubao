@@ -144,7 +144,7 @@ export default function AIReview() {
       <div style={s.tabs} role="tablist">
         {FILTERS.map(f => (
           <button key={f.key} role="tab" aria-selected={filter === f.key} onClick={() => setFilter(f.key)}
-            style={{ ...s.tab, background: filter === f.key ? '#4B230A' : 'transparent', color: filter === f.key ? '#fff' : '#64748b', fontWeight: filter === f.key ? 700 : 400 }}>
+            style={{ ...s.tab, background: filter === f.key ? '#4B230A' : 'transparent', color: filter === f.key ? '#fff' : '#7a6358', fontWeight: filter === f.key ? 700 : 400 }}>
             {f.label}
           </button>
         ))}
@@ -152,9 +152,9 @@ export default function AIReview() {
 
       <main style={s.main} aria-live="polite" aria-busy={isLoading}>
         {isLoading ? (
-          <p style={{ textAlign: 'center', color: '#64748b', padding: 24 }}>Đang tải...</p>
+          <p style={{ textAlign: 'center', color: '#7a6358', padding: 24 }}>Đang tải...</p>
         ) : items.length === 0 ? (
-          <p style={{ textAlign: 'center', color: '#64748b', padding: 24 }}>Chưa có câu trả lời AI nào trong 30 ngày.</p>
+          <p style={{ textAlign: 'center', color: '#7a6358', padding: 24 }}>Chưa có câu trả lời AI nào trong 30 ngày.</p>
         ) : (
           <div style={s.grid}>
             {items.map((item, i) => (
@@ -178,37 +178,37 @@ export default function AIReview() {
 
 const s = {
   page:       { minHeight: '100dvh', display: 'flex', flexDirection: 'column', background: '#fdf8f5', fontFamily: "'Noto Sans', sans-serif", maxWidth: 1080, margin: '0 auto', width: '100%' },
-  header:     { display: 'flex', alignItems: 'center', gap: 8, padding: '12px 16px', background: '#fff', borderBottom: '1px solid #f1f5f9', position: 'sticky', top: 0, zIndex: 10, boxShadow: '0 1px 6px rgba(0,0,0,0.04)' },
-  iconBtn:    { width: 40, height: 40, background: 'none', border: 'none', cursor: 'pointer', color: '#64748b', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
+  header:     { display: 'flex', alignItems: 'center', gap: 8, padding: '12px 16px', background: '#fff', borderBottom: '1px solid #f5ece4', position: 'sticky', top: 0, zIndex: 10, boxShadow: '0 1px 6px rgba(0,0,0,0.04)' },
+  iconBtn:    { width: 40, height: 40, background: 'none', border: 'none', cursor: 'pointer', color: '#7a6358', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
   title:      { fontSize: 18, fontWeight: 800, color: '#0b1c30', margin: 0 },
-  intro:      { fontSize: 13, color: '#64748b', margin: 0, padding: '12px 16px 0', lineHeight: 1.5 },
+  intro:      { fontSize: 13, color: '#7a6358', margin: 0, padding: '12px 16px 0', lineHeight: 1.5 },
   tabs:       { display: 'flex', padding: '10px 12px', gap: 6, flexWrap: 'wrap' },
   tab:        { padding: '6px 14px', borderRadius: 99, border: 'none', cursor: 'pointer', fontSize: 13 },
   main:       { flex: 1, padding: '0 14px 16px' },
   grid:       { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 10, alignItems: 'start' },
-  card:       { background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10 },
+  card:       { background: '#fff', border: '1px solid #f0e0d0', borderRadius: 12, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10 },
   cardHead:   { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' },
   confBadge:  { fontSize: 12, padding: '3px 10px', borderRadius: 99, fontWeight: 700 },
-  sourceTag:  { fontSize: 11, color: '#64748b', background: '#f1f5f9', padding: '2px 8px', borderRadius: 99 },
-  date:       { fontSize: 12, color: '#64748b', marginLeft: 'auto' },
+  sourceTag:  { fontSize: 11, color: '#7a6358', background: '#f5ece4', padding: '2px 8px', borderRadius: 99 },
+  date:       { fontSize: 12, color: '#7a6358', marginLeft: 'auto' },
   qBox:       { background: '#fdf6f0', borderRadius: 10, padding: '10px 12px' },
   qLabel:     { fontSize: 12, color: '#4B230A', margin: '0 0 4px', fontWeight: 600 },
   qText:      { fontSize: 14, color: '#2e1505', margin: 0, lineHeight: 1.55 },
-  aBox:       { background: '#fdf8f5', border: '1px solid #e2e8f0', borderRadius: 10, padding: '10px 12px' },
-  aLabel:     { fontSize: 12, color: '#64748b', margin: '0 0 4px', fontWeight: 600 },
-  aText:      { fontSize: 14, color: '#0f172a', margin: 0, lineHeight: 1.6 },
+  aBox:       { background: '#fdf8f5', border: '1px solid #f0e0d0', borderRadius: 10, padding: '10px 12px' },
+  aLabel:     { fontSize: 12, color: '#7a6358', margin: '0 0 4px', fontWeight: 600 },
+  aText:      { fontSize: 14, color: '#0b1c30', margin: 0, lineHeight: 1.6 },
   btnFix:     { alignSelf: 'flex-start', padding: '9px 14px', fontSize: 13, fontWeight: 700, background: '#fdf6f0', color: '#4B230A', border: '1px solid #f5d5b0', borderRadius: 10, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 },
   btnCurate:  { alignSelf: 'flex-start', padding: '9px 14px', fontSize: 13, fontWeight: 700, background: '#dcfce7', color: '#15803d', border: '1px solid #86efac', borderRadius: 10, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 },
   overlay:    { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', zIndex: 60, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' },
   modal:      { background: '#fff', width: '100%', maxWidth: 520, maxHeight: '92dvh', borderRadius: '18px 18px 0 0', display: 'flex', flexDirection: 'column', boxShadow: '0 -4px 24px rgba(0,0,0,0.18)' },
-  modalHead:  { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px', borderBottom: '1px solid #f1f5f9' },
-  modalTitle: { fontSize: 16, fontWeight: 700, color: '#0f172a' },
-  modalClose: { background: 'none', border: 'none', cursor: 'pointer', color: '#64748b', display: 'flex' },
+  modalHead:  { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px', borderBottom: '1px solid #f5ece4' },
+  modalTitle: { fontSize: 16, fontWeight: 700, color: '#0b1c30' },
+  modalClose: { background: 'none', border: 'none', cursor: 'pointer', color: '#7a6358', display: 'flex' },
   modalBody:  { padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 8, overflowY: 'auto' },
-  modalHint:  { fontSize: 13, color: '#64748b', margin: '0 0 4px', lineHeight: 1.5 },
-  fieldLabel: { fontSize: 13, fontWeight: 600, color: '#0f172a', marginTop: 4 },
-  textarea:   { width: '100%', boxSizing: 'border-box', border: '1px solid #e2e8f0', borderRadius: 10, padding: '10px 12px', fontSize: 14, fontFamily: "'Noto Sans', sans-serif", color: '#0f172a', resize: 'vertical', outline: 'none', lineHeight: 1.5 },
-  modalFoot:  { display: 'flex', gap: 10, padding: '12px 16px', borderTop: '1px solid #f1f5f9' },
-  btnCancel:  { flex: 1, padding: '11px', fontSize: 14, fontWeight: 600, background: '#f1f5f9', color: '#64748b', border: 'none', borderRadius: 12, cursor: 'pointer' },
+  modalHint:  { fontSize: 13, color: '#7a6358', margin: '0 0 4px', lineHeight: 1.5 },
+  fieldLabel: { fontSize: 13, fontWeight: 600, color: '#0b1c30', marginTop: 4 },
+  textarea:   { width: '100%', boxSizing: 'border-box', border: '1px solid #f0e0d0', borderRadius: 10, padding: '10px 12px', fontSize: 14, fontFamily: "'Noto Sans', sans-serif", color: '#0b1c30', resize: 'vertical', outline: 'none', lineHeight: 1.5 },
+  modalFoot:  { display: 'flex', gap: 10, padding: '12px 16px', borderTop: '1px solid #f5ece4' },
+  btnCancel:  { flex: 1, padding: '11px', fontSize: 14, fontWeight: 600, background: '#f5ece4', color: '#7a6358', border: 'none', borderRadius: 12, cursor: 'pointer' },
   btnSave:    { flex: 2, padding: '11px', fontSize: 14, fontWeight: 700, background: '#4B230A', color: '#fff', border: 'none', borderRadius: 12, cursor: 'pointer' },
 }

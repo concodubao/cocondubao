@@ -20,7 +20,7 @@ function WaitBadge({ minutes }) {
   const warn   = minutes > 30
   return (
     <span className={`inline-flex items-center gap-1 text-[12px] font-semibold px-2.5 py-0.5 rounded-full
-      ${urgent ? 'bg-[#fef2f2] text-[#ef4444]' : warn ? 'bg-[#fffbeb] text-[#f59e0b]' : 'bg-[#fdf6f0] text-[#4B230A]'}`}>
+      ${urgent ? 'bg-danger-bg text-danger' : warn ? 'bg-[#fffbeb] text-[#f59e0b]' : 'bg-surface-tint text-brand'}`}>
       <span className="material-symbols-outlined text-[13px]">schedule</span>
       {minutes < 60 ? `${minutes} phút` : `${Math.round(minutes / 60)} giờ`} chờ
     </span>
@@ -37,20 +37,20 @@ function QueueCard({ item, onTake, onDelete, currentUserId, deleting }) {
   const handler      = assigneeName(item)
 
   return (
-    <div className="bg-white border border-[#f0e0d0] rounded-[20px] p-4 flex flex-col gap-3
+    <div className="bg-white border border-line rounded-[20px] p-4 flex flex-col gap-3
                     shadow-[0_4px_12px_rgba(0,0,0,0.04)]">
       {/* Card head */}
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-[#fdf6f0] flex items-center justify-center flex-shrink-0">
-            <span className="material-symbols-outlined text-[18px] text-[#4B230A] ms-fill">person</span>
+          <div className="w-9 h-9 rounded-xl bg-surface-tint flex items-center justify-center flex-shrink-0">
+            <span className="material-symbols-outlined text-[18px] text-brand ms-fill">person</span>
           </div>
           <div>
-            <div className="text-[15px] font-bold text-[#0b1c30] leading-tight">
+            <div className="text-[15px] font-bold text-ink leading-tight">
               {user?.name || 'Nông dân'}
             </div>
             {user?.village && (
-              <div className="text-[12px] text-[#7a6358]">{user.village}</div>
+              <div className="text-[12px] text-muted">{user.village}</div>
             )}
           </div>
         </div>
@@ -58,19 +58,19 @@ function QueueCard({ item, onTake, onDelete, currentUserId, deleting }) {
       </div>
 
       {/* Question */}
-      <p className="text-[16px] text-[#0b1c30] leading-relaxed m-0 line-clamp-3">{msg?.content}</p>
+      <p className="text-[16px] text-ink leading-relaxed m-0 line-clamp-3">{msg?.content}</p>
 
       {/* Image thumbnail */}
       {msg?.image_url && (
         <img src={msg.image_url} alt="Ảnh sâu bệnh"
-          className="w-full max-h-40 object-cover rounded-xl border border-[#f0e0d0]" />
+          className="w-full max-h-40 object-cover rounded-xl border border-line" />
       )}
 
       {/* Meta tags */}
       <div className="flex items-center gap-2 flex-wrap">
         {crop && (
           <span className="inline-flex items-center gap-1 text-[12px] font-semibold
-                           bg-[#fdf6f0] text-[#4B230A] px-2.5 py-0.5 rounded-full">
+                           bg-surface-tint text-brand px-2.5 py-0.5 rounded-full">
             <span className="material-symbols-outlined text-[13px] ms-fill">
               {CROP_ICON[crop] || 'grass'}
             </span>
@@ -95,14 +95,14 @@ function QueueCard({ item, onTake, onDelete, currentUserId, deleting }) {
       {/* Actions */}
       <div className="flex gap-2 items-center">
         {isOthersItem ? (
-          <div className="flex-1 h-[48px] bg-[#fdf8f5] text-[#7a6358] text-[14px] font-medium
+          <div className="flex-1 h-[48px] bg-surface text-muted text-[14px] font-medium
                           rounded-2xl flex items-center justify-center">
             {handler ? `KS. ${handler} đang xử lý` : 'Kỹ sư khác đang xử lý'}
           </div>
         ) : (
           <button
             onClick={() => onTake(item)}
-            className="flex-1 h-[54px] bg-[#4B230A] text-white text-[16px] font-bold
+            className="flex-1 h-[54px] bg-brand text-white text-[16px] font-bold
                        rounded-2xl active:scale-95 transition-transform"
           >
             {isMyItem ? 'Tiếp tục trả lời →' : 'Nhận & Trả lời →'}
@@ -114,7 +114,7 @@ function QueueCard({ item, onTake, onDelete, currentUserId, deleting }) {
             disabled={isDeleting}
             aria-label="Xóa câu hỏi"
             className="w-[54px] h-[54px] flex items-center justify-center rounded-2xl
-                       border border-[#fecaca] text-[#ef4444] bg-white
+                       border border-[#fecaca] text-danger bg-white
                        disabled:opacity-50 active:scale-95 transition-transform"
           >
             <span className="material-symbols-outlined text-[20px]">delete</span>
@@ -222,24 +222,24 @@ export default function Queue() {
   })
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#fdf8f5] max-w-[1080px] mx-auto w-full">
+    <div className="min-h-dvh flex flex-col bg-surface max-w-[1080px] mx-auto w-full">
 
       {/* Header */}
       <header className="sticky top-0 z-10 flex items-center gap-2 px-4 py-3
-                         bg-white border-b border-[#f1f5f9] shadow-[0_1px_6px_rgba(0,0,0,0.04)]">
-        <h1 className="flex-1 text-[18px] font-extrabold text-[#0b1c30] m-0">Hàng đợi câu hỏi</h1>
+                         bg-white border-b border-line-soft shadow-[0_1px_6px_rgba(0,0,0,0.04)]">
+        <h1 className="flex-1 text-[18px] font-extrabold text-ink m-0">Hàng đợi câu hỏi</h1>
         <button onClick={() => navigate('/engineer/history')} aria-label="Lịch sử"
-          className="w-10 h-10 rounded-2xl flex items-center justify-center text-[#7a6358]">
+          className="w-10 h-10 rounded-2xl flex items-center justify-center text-muted">
           <span className="material-symbols-outlined text-[22px]">history</span>
         </button>
         <button onClick={loadQueue} aria-label="Tải lại"
-          className="w-10 h-10 rounded-2xl flex items-center justify-center text-[#7a6358]">
+          className="w-10 h-10 rounded-2xl flex items-center justify-center text-muted">
           <span className="material-symbols-outlined text-[22px]">refresh</span>
         </button>
       </header>
 
       {/* Tabs */}
-      <div className="flex gap-2 px-4 py-3 bg-white border-b border-[#f1f5f9]" role="tablist">
+      <div className="flex gap-2 px-4 py-3 bg-white border-b border-line-soft" role="tablist">
         {TABS.map(t => (
           <button
             key={t.key}
@@ -248,8 +248,8 @@ export default function Queue() {
             onClick={() => setTab(t.key)}
             className={`px-4 py-2 rounded-full text-[14px] font-bold transition-all
               ${tab === t.key
-                ? 'bg-[#4B230A] text-white shadow-sm'
-                : 'bg-[#fdf6f0] text-[#7a6358]'
+                ? 'bg-brand text-white shadow-sm'
+                : 'bg-surface-tint text-muted'
               }`}
           >
             {t.label}
@@ -259,16 +259,16 @@ export default function Queue() {
 
       {/* Tìm kiếm + lọc cây trồng */}
       {!loading && queue.length > 0 && (
-        <div className="flex flex-col gap-2.5 px-4 py-3 bg-white border-b border-[#f1f5f9]">
+        <div className="flex flex-col gap-2.5 px-4 py-3 bg-white border-b border-line-soft">
           <div className="relative">
             <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2
-                             text-[20px] text-[#7a6358]">search</span>
+                             text-[20px] text-muted">search</span>
             <input
               type="search" value={search} onChange={e => setSearch(e.target.value)}
               placeholder="Tìm theo tên nông dân hoặc nội dung câu hỏi..."
-              className="w-full h-[44px] pl-11 pr-4 bg-[#fdf8f5] border border-[#f0e0d0] rounded-2xl
-                         text-[15px] text-[#0b1c30] placeholder-[#d4b8a8]
-                         focus:border-[#4B230A] focus:ring-2 focus:ring-[#4B230A]/10 outline-none"
+              className="w-full h-[44px] pl-11 pr-4 bg-surface border border-line rounded-2xl
+                         text-[15px] text-ink placeholder-subtle
+                         focus:border-brand focus:ring-2 focus:ring-brand/10 outline-none"
             />
           </div>
           <div className="flex gap-2 overflow-x-auto scrollbar-none">
@@ -276,8 +276,8 @@ export default function Queue() {
               <button key={f.key} onClick={() => setCrop(f.key)}
                 className={`flex-shrink-0 px-3.5 py-1.5 text-[13px] font-semibold rounded-full border-[1.5px] transition-all
                   ${crop === f.key
-                    ? 'bg-[#4B230A] text-white border-[#4B230A]'
-                    : 'bg-white text-[#7a6358] border-[#f0e0d0]'}`}>
+                    ? 'bg-brand text-white border-brand'
+                    : 'bg-white text-muted border-line'}`}>
                 {f.label}
               </button>
             ))}
@@ -295,12 +295,12 @@ export default function Queue() {
           </div>
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-4 py-16">
-            <div className="w-20 h-20 rounded-[24px] bg-[#fdf6f0] flex items-center justify-center">
-              <span className="material-symbols-outlined text-[44px] text-[#f5d5b0] ms-fill">
+            <div className="w-20 h-20 rounded-[24px] bg-surface-tint flex items-center justify-center">
+              <span className="material-symbols-outlined text-[44px] text-line-accent ms-fill">
                 {queue.length > 0 ? 'search_off' : 'check_circle'}
               </span>
             </div>
-            <p className="text-[16px] text-[#7a6358] text-center m-0">
+            <p className="text-[16px] text-muted text-center m-0">
               {queue.length > 0
                 ? 'Không có câu hỏi khớp bộ lọc.'
                 : tab === 'pending' ? 'Không có câu hỏi nào đang chờ.' : 'Không có câu hỏi đang xử lý.'}

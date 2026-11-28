@@ -9,7 +9,7 @@ export function SkeletonBlock({ width = '100%', height = 16, radius = 8, style }
 export function NotifCardSkeleton() {
   return (
     <div style={{
-      background: '#fff', border: '1px solid #e2e8f0',
+      background: '#fff', border: '1px solid #f0e0d0',
       borderRadius: 12, padding: '12px 14px',
       display: 'flex', gap: 10, alignItems: 'flex-start',
     }}>
@@ -27,7 +27,7 @@ export function NotifCardSkeleton() {
 export function QueueCardSkeleton() {
   return (
     <div style={{
-      background: '#fff', border: '1px solid #e2e8f0',
+      background: '#fff', border: '1px solid #f0e0d0',
       borderRadius: 12, padding: '14px 16px',
       display: 'flex', flexDirection: 'column', gap: 8,
     }}>
@@ -44,7 +44,7 @@ export function QueueCardSkeleton() {
 export function UserCardSkeleton() {
   return (
     <div style={{
-      background: '#fff', border: '1px solid #e2e8f0',
+      background: '#fff', border: '1px solid #f0e0d0',
       borderRadius: 12, padding: '14px 16px',
       display: 'flex', gap: 12, alignItems: 'center',
     }}>

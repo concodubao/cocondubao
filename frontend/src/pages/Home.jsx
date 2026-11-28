@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useNavigate, Navigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useAuthStore } from '../stores/authStore'
@@ -15,15 +16,15 @@ function AlertBanner({ notifications }) {
       role="alert"
       aria-live="polite"
       className="fade-up mx-4 mb-3 flex items-start gap-3
-                 bg-[#fef2f2] border border-[#fecaca] border-l-[3px] border-l-[#ef4444]
+                 bg-danger-bg border border-[#fecaca] border-l-[3px] border-l-danger
                  rounded-2xl px-4 py-3"
     >
       <div className="w-8 h-8 rounded-xl bg-[#fee2e2] flex items-center justify-center flex-shrink-0 mt-0.5">
         <span className="material-symbols-outlined text-[18px] text-[#b91c1c]">warning</span>
       </div>
       <div className="flex-1 min-w-0">
-        <div className="font-bold text-[14px] text-[#7f1d1d] leading-tight">{alert.title}</div>
-        <div className="text-[12px] text-[#991b1b] mt-0.5 leading-snug">
+        <div className="font-bold text-[15px] text-[#7f1d1d] leading-tight">{alert.title}</div>
+        <div className="text-[14px] text-[#991b1b] mt-0.5 leading-snug">
           {alert.body.slice(0, 90)}{alert.body.length > 90 ? '...' : ''}
         </div>
       </div>
@@ -31,29 +32,70 @@ function AlertBanner({ notifications }) {
   )
 }
 
-function PushBanner({ permission, isSubscribed, pushError, subscribe }) {
+const BLOCKED_STEPS = [
+  'Điện thoại Android (Chrome): bấm hình ổ khoá hoặc dấu ⋮ cạnh thanh địa chỉ → "Cài đặt trang web" → "Thông báo" → chọn "Cho phép".',
+  'Nếu đã cài Cò Con ra màn hình chính: vào Cài đặt điện thoại → Ứng dụng → Cò Con → Thông báo → bật lên.',
+  'iPhone: vào Cài đặt → Thông báo → Cò Con → bật "Cho phép thông báo".',
+]
+
+function PushBanner({ userId, permission, isSubscribed, pushError, subscribe }) {
+  const dismissKey = `cocon-push-hint-dismissed:${userId}`
+  const [dismissed, setDismissed] = useState(() => {
+    try { return localStorage.getItem(dismissKey) === '1' } catch { return false }
+  })
+  const [showSteps, setShowSteps] = useState(false)
+
   if (permission === 'granted' && isSubscribed) return null
 
   if (permission === 'denied') {
+    // Chỉ là lời nhắc cài đặt, KHÔNG phải cảnh báo → màu ấm nhẹ, có thể tắt, kèm hướng
+    // dẫn từng bước (bà con lớn tuổi không biết "Cài đặt trình duyệt" là ở đâu).
+    if (dismissed) return null
     return (
-      <div className="mx-4 mb-3 flex items-center gap-3 bg-[#fef2f2] border border-[#fecaca] rounded-2xl px-4 py-3">
-        <span className="material-symbols-outlined text-[20px] text-[#ef4444]">notifications_off</span>
-        <p className="flex-1 text-[13px] text-[#0b1c30] m-0 leading-snug">
-          Thông báo đang bị chặn — vào Cài đặt trình duyệt để bật lại
-        </p>
+      <div className="mx-4 mb-3 bg-surface-tint border border-line-accent rounded-2xl px-4 py-3">
+        <div className="flex items-start gap-3">
+          <span className="material-symbols-outlined text-[22px] text-brand mt-0.5">notifications_off</span>
+          <div className="flex-1 min-w-0">
+            <p className="text-[15px] text-ink m-0 leading-snug">
+              Thông báo đang tắt — bạn sẽ không nhận được cảnh báo mưa bão, sâu bệnh.
+            </p>
+            <button
+              onClick={() => setShowSteps(v => !v)}
+              aria-expanded={showSteps}
+              className="min-h-[44px] text-[15px] font-bold text-brand underline underline-offset-4"
+            >
+              {showSteps ? 'Ẩn hướng dẫn' : 'Xem cách bật'}
+            </button>
+          </div>
+          <button
+            onClick={() => {
+              setDismissed(true)
+              try { localStorage.setItem(dismissKey, '1') } catch { /* storage unavailable */ }
+            }}
+            aria-label="Ẩn lời nhắc"
+            className="w-11 h-11 -mr-2 -mt-1 flex items-center justify-center rounded-full text-muted flex-shrink-0"
+          >
+            <span className="material-symbols-outlined text-[22px]">close</span>
+          </button>
+        </div>
+        {showSteps && (
+          <ol className="mt-1 pl-5 flex flex-col gap-2 text-[15px] text-ink leading-snug list-decimal">
+            {BLOCKED_STEPS.map(step => <li key={step}>{step}</li>)}
+          </ol>
+        )}
       </div>
     )
   }
 
   return (
-    <div className="mx-4 mb-3 flex items-center gap-3 bg-[#fdf6f0] border border-[#f5d5b0] rounded-2xl px-4 py-3">
-      <span className="material-symbols-outlined text-[20px] text-[#4B230A]">notifications</span>
-      <p className="flex-1 text-[13px] text-[#0b1c30] m-0 leading-snug">
+    <div className="mx-4 mb-3 flex items-center gap-3 bg-surface-tint border border-line-accent rounded-2xl px-4 py-3">
+      <span className="material-symbols-outlined text-[22px] text-brand">notifications</span>
+      <p className="flex-1 text-[15px] text-ink m-0 leading-snug">
         {pushError ? pushError : 'Bật thông báo để nhận cảnh báo kịp thời'}
       </p>
       <button
         onClick={subscribe}
-        className="px-4 py-1.5 bg-[#4B230A] text-white text-[13px] font-bold rounded-full whitespace-nowrap"
+        className="min-h-[44px] px-5 bg-brand text-white text-[15px] font-bold rounded-full whitespace-nowrap"
       >
         {pushError ? 'Thử lại' : 'Bật'}
       </button>
@@ -94,36 +136,27 @@ export default function Home() {
   const isFarmer = user?.role === 'farmer'
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#fdf8f5] max-w-[480px] mx-auto">
+    <div className="min-h-dvh flex flex-col bg-surface max-w-[480px] mx-auto">
 
       {/* ── Header ─────────────────────────────────────────────── */}
-      <header className="flex items-center justify-between px-5 pt-5 pb-4">
+      {/* Hồ sơ đã có ở tab "Cá nhân" dưới đáy → header chỉ còn nhận diện thương hiệu. */}
+      <header className="flex items-center px-5 pt-5 pb-4">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-[#4B230A]
+          <div className="w-12 h-12 rounded-2xl bg-brand
                           flex items-center justify-center shadow-[0_4px_12px_rgba(75,35,10,0.3)]
                           flex-shrink-0 overflow-hidden">
             <img src="/cocon-icon-bg.png" alt="Cò Con" className="w-10 h-10 object-contain" />
           </div>
           <div>
-            <div className="text-[17px] font-extrabold text-[#0b1c30] leading-tight">Cò Con Dự Báo</div>
-            <div className="text-[12px] text-[#7a6358] mt-0.5">Trợ lý nông nghiệp</div>
+            <div className="text-[18px] font-extrabold text-ink leading-tight">Cò Con Dự Báo</div>
+            <div className="text-[14px] text-muted mt-0.5">Trợ lý nông nghiệp</div>
           </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => navigate('/profile')}
-            aria-label="Hồ sơ"
-            className="w-10 h-10 rounded-2xl bg-white shadow-sm flex items-center justify-center"
-          >
-            <span className="material-symbols-outlined text-[22px] text-[#4B230A]">person</span>
-          </button>
         </div>
       </header>
 
       {/* ── Banners ─────────────────────────────────────────────── */}
       <AlertBanner notifications={notifications} />
-      <PushBanner permission={permission} isSubscribed={isSubscribed} pushError={pushError} subscribe={subscribe} />
+      <PushBanner userId={user?.id} permission={permission} isSubscribed={isSubscribed} pushError={pushError} subscribe={subscribe} />
 
       {/* ── Main CTA for farmers ───────────────────────────────── */}
       {isFarmer && (
@@ -131,10 +164,10 @@ export default function Home() {
 
           {/* ── Lời chào ───────────────────────────────────────── */}
           <div className="px-1">
-            <div className="text-[22px] font-extrabold text-[#0b1c30] leading-tight">
+            <div className="text-[22px] font-extrabold text-ink leading-tight">
               {greeting}{user?.name ? `, ${user.name}` : ''}!
             </div>
-            <div className="text-[14px] text-[#7a6358] mt-1">Hôm nay đồng mình có gì mới không ạ?</div>
+            <div className="text-[15px] text-muted mt-1">Hôm nay đồng mình có gì mới không ạ?</div>
           </div>
 
           {/* ── Hero "Hỏi Cò Con" — full width, mic lớn ───────────── */}
@@ -142,7 +175,7 @@ export default function Home() {
             onClick={() => navigate('/chat')}
             aria-label="Hỏi Cò Con"
             className="relative flex flex-col items-center justify-center gap-3 overflow-hidden w-full
-                       bg-gradient-to-br from-[#6b3410] to-[#4B230A]
+                       bg-gradient-to-br from-brand-light to-brand
                        rounded-[28px] py-8 px-4
                        shadow-[0_8px_24px_rgba(75,35,10,0.35)]
                        active:scale-[0.98] transition-transform"
@@ -153,40 +186,41 @@ export default function Home() {
             </div>
             <div className="text-center z-10">
               <div className="text-white text-[20px] font-extrabold leading-tight">Hỏi Cò Con</div>
-              <div className="text-white/80 text-[13px] mt-1">Bấm để nói chuyện hoặc gõ câu hỏi</div>
+              <div className="text-white/90 text-[15px] mt-1">Bấm để nói chuyện hoặc gõ câu hỏi</div>
             </div>
           </button>
 
-          {/* ── Thông báo (hàng) ──────────────────────────────────── */}
-          <button
+          {/* ── Thông báo (hàng) — chỉ hiện khi có tin chưa đọc; lúc khác tab "Thông báo"
+               dưới đáy đã đủ, thẻ này chỉ là trùng lặp. ─────────────────────────────── */}
+          {unreadCount > 0 && <button
             onClick={() => navigate('/notifications')}
             aria-label="Thông báo"
-            className="flex items-center gap-4 bg-white rounded-[20px] px-5 py-4 shadow-sm border border-[#f0e0d0]
+            className="flex items-center gap-4 bg-white rounded-[20px] px-5 py-4 shadow-sm border border-line
                        active:scale-[0.98] transition-transform text-left w-full"
           >
-            <div className="relative w-12 h-12 rounded-2xl bg-[#fdf6f0] flex items-center justify-center flex-shrink-0">
-              <span className="material-symbols-outlined text-[26px] text-[#4B230A] ms-fill">notifications</span>
+            <div className="relative w-12 h-12 rounded-2xl bg-surface-tint flex items-center justify-center flex-shrink-0">
+              <span className="material-symbols-outlined text-[26px] text-brand ms-fill">notifications</span>
               {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[20px] h-[20px] bg-[#EF4444] rounded-full
-                                 flex items-center justify-center text-[10px] font-extrabold text-white px-1">
+                <span className="absolute -top-1 -right-1 min-w-[20px] h-[20px] bg-danger rounded-full
+                                 flex items-center justify-center text-[14px] font-extrabold text-white px-1">
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
               )}
             </div>
             <div className="flex-1 min-w-0">
-              <div className="text-[16px] font-bold text-[#0b1c30]">Thông báo</div>
-              <div className="text-[13px] text-[#7a6358] mt-0.5">
-                {unreadCount > 0 ? `${unreadCount} tin chưa đọc` : 'Xem tin mới về mùa vụ'}
+              <div className="text-[17px] font-bold text-ink">Thông báo</div>
+              <div className="text-[15px] text-muted mt-0.5">
+                {unreadCount} tin chưa đọc
               </div>
             </div>
-            <span className="material-symbols-outlined text-[20px] text-[#d4b8a8]">chevron_right</span>
-          </button>
+            <span className="material-symbols-outlined text-[22px] text-muted">chevron_right</span>
+          </button>}
 
           {/* ── Thời tiết (hàng) ──────────────────────────────────── */}
           <button
             onClick={() => navigate('/weather')}
             aria-label="Thời tiết"
-            className="flex items-center gap-4 bg-white rounded-[20px] px-5 py-4 shadow-sm border border-[#f0e0d0]
+            className="flex items-center gap-4 bg-white rounded-[20px] px-5 py-4 shadow-sm border border-line
                        active:scale-[0.98] transition-transform text-left w-full"
           >
             <div className="w-12 h-12 rounded-2xl bg-[#e0f2fe] flex items-center justify-center flex-shrink-0">
@@ -195,12 +229,12 @@ export default function Home() {
               </span>
             </div>
             <div className="flex-1 min-w-0">
-              <div className="text-[16px] font-bold text-[#0b1c30]">Thời tiết hôm nay</div>
-              <div className="text-[13px] text-[#7a6358] mt-0.5 truncate">
+              <div className="text-[17px] font-bold text-ink">Thời tiết hôm nay</div>
+              <div className="text-[15px] text-muted mt-0.5 truncate">
                 {weatherLoading ? 'Đang tải...' : `${currentTemp}°C · ${wmo.label}`}
               </div>
             </div>
-            <span className="material-symbols-outlined text-[20px] text-[#d4b8a8]">chevron_right</span>
+            <span className="material-symbols-outlined text-[22px] text-muted">chevron_right</span>
           </button>
 
           {/* ── Mẹo hôm nay ───────────────────────────────────────── */}
@@ -209,8 +243,8 @@ export default function Home() {
               <span className="material-symbols-outlined text-[22px] text-[#92400e] ms-fill">lightbulb</span>
             </div>
             <div className="flex-1">
-              <div className="text-[13px] font-bold text-[#92400e] uppercase tracking-wide mb-1">Mẹo hôm nay</div>
-              <p className="text-[14px] text-[#78350f] leading-snug m-0">
+              <div className="text-[14px] font-bold text-[#92400e] uppercase tracking-wide mb-1">Mẹo hôm nay</div>
+              <p className="text-[15px] text-[#78350f] leading-snug m-0">
                 {getDailyTip(user?.crops)}
               </p>
             </div>

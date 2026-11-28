@@ -147,12 +147,12 @@ export default function Policies() {
 }
 
 const s = {
-  page:      { minHeight: '100dvh', display: 'flex', flexDirection: 'column', background: '#fdf8f5', fontFamily: "'Noto Sans', sans-serif", maxWidth: 480, margin: '0 auto' },
+  page:      { minHeight: '100dvh', display: 'flex', flexDirection: 'column', background: '#fdf8f5', fontFamily: "'Noto Sans', sans-serif", width: '100%', maxWidth: 480, margin: '0 auto' },
   header:    { display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', background: '#fff', borderBottom: '1px solid #f0e0d0', position: 'sticky', top: 0, zIndex: 10 },
   iconBtn:   { width: 44, height: 44, background: 'none', border: 'none', cursor: 'pointer', color: '#6b7280', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 12 },
   title:     { fontSize: 17, fontWeight: 700, color: '#0b1c30', margin: 0 },
   main:      { flex: 1, padding: '16px', display: 'flex', flexDirection: 'column', gap: 14, paddingBottom: 'max(32px, env(safe-area-inset-bottom))' },
-  updated:   { fontSize: 13, color: '#6b7280', margin: '0 2px' },
+  updated:   { fontSize: 14, color: '#7a6358', margin: '0 2px' },
   card:      { background: '#fff', borderRadius: 16, padding: '16px 18px', border: '1px solid #f0e0d0' },
   cardHead:  { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 },
   cardTitle: { fontSize: 16, fontWeight: 700, color: '#0b1c30', margin: 0 },
@@ -160,6 +160,6 @@ const s = {
   list:      { listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 7 },
   li:        { display: 'flex', gap: 8, fontSize: 14.5, lineHeight: 1.6, color: '#374151', margin: 0, alignItems: 'flex-start' },
   dot:       { color: '#855300', fontWeight: 700, flexShrink: 0 },
-  email:     { display: 'inline-block', marginTop: 8, fontSize: 15, fontWeight: 600, color: '#00628d', textDecoration: 'none' },
-  footer:    { textAlign: 'center', fontSize: 13, color: '#6b7280', margin: '8px 0 0' },
+  email:     { display: 'inline-flex', alignItems: 'center', minHeight: 44, marginTop: 8, fontSize: 15, fontWeight: 600, color: '#00628d', textDecoration: 'none' },
+  footer:    { textAlign: 'center', fontSize: 14, color: '#7a6358', margin: '8px 0 0' },
 }

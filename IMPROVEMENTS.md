@@ -291,3 +291,24 @@ SELECT tablename, policyname FROM pg_policies WHERE schemaname = 'public';
 Kiểm tra: backend 211 pass (+2 skip), frontend 13 test + lint 0 + build OK, **Playwright e2e 10/10 pass** (lần đầu chạy lại từ 2026-10), `npm audit --omit=dev` 0 cả hai bên.
 
 **Còn mở (không sửa được bằng code / cần quyết định):** billing Gemini; N8b (Render free ngủ); N10d (staff đăng nhập PIN); OTP provider; Scale (Redis + leader-election); việc dashboard của user (thu hồi Sentry auth token lộ trong log Render, tắt Railway hoặc `RUN_SCHEDULERS=false`, xoá Google key cũ); mở rộng `backend/eval/dataset.json` (mới 12 case mẫu — việc kỹ sư, cần đáp án chuyên môn); QA differential (A — việc kỹ sư).
+
+## Đợt UI/UX màn nông dân (2026-11-28 — Claude)
+
+Đo bằng Playwright ở khổ 360×740 (máy Android rẻ phổ biến), API giả lập, trước và sau khi sửa: tràn ngang, chữ < 14px, vùng bấm < 44px. Sau đợt: mọi màn nông dân 0 tràn, 0 chữ < 14px (trừ nhãn bottom nav 12px — ngoại lệ có chủ ý), 0 nút < 44px.
+
+| ID | Mức | Khu vực | Vấn đề | Hướng sửa | TT |
+|----|-----|---------|--------|-----------|----|
+| Q1 | 🔴 Bug | layout | ChatMain rộng 378px trên máy 360px → nút camera header + nút Gửi bị cắt, bong bóng chạm mép; header Lịch sử/Cộng đồng/Gửi ảnh hẹp hơn màn. Gốc: trang `mx-auto` là flex item của `#root` → co/giãn theo nội dung, `overflow-x: clip` giấu phần tràn | `#root > .mx-auto { width: 100% }` + `width: '100%'` ở 7 trang inline style; textarea `min-w-0`; giờ yên tĩnh (NotifSettings) `minWidth: 0` | ✅ |
+| Q2 | 🔴 A11y | chat | Placeholder ô hỏi `#d4b8a8` trên nền kem = 1.8:1 (gần vô hình ngoài nắng) | Ô nền trắng, viền đậm hơn, placeholder `#7a6358` (5.3:1), chữ 16px | ✅ |
+| Q3 | 🟠 A11y | toàn màn nông dân | ~80 chỗ chữ 10–13px (Thời tiết 47 phần tử) | Sàn 14px (icon giữ nguyên); nhãn bottom nav 12px một dòng | ✅ |
+| Q4 | 🟠 A11y | toàn màn nông dân | Nút 32–40px (header, chip lọc, "Hỏi mới", Xoá tài khoản, thùng rác 34px…) | ≥ 44px, nút header 48px | ✅ |
+| Q5 | 🟠 UX | chat | 👍 "Hữu ích" + "Lưu" chỉ có ở màn AIResult (ít khi tới) → ít dữ liệu 👍 để duyệt thành QA; nguồn "Kỹ sư biên soạn" không hiện trong chat; nút "Báo lỗi" nhạt 11px; 2 icon loa | Thêm Hữu ích/Lưu (chỉ với message đã lưu DB), huy hiệu "Kỹ sư biên soạn/xác nhận", "Báo sai" rõ hơn, bỏ emoji loa; ô "Gửi lại" có nút thật | ✅ |
+| Q6 | 🟠 UX | Home | Banner đỏ báo động "Thông báo đang bị chặn — vào Cài đặt trình duyệt" đứng đầu trang | Màu ấm, nói rõ hậu quả, nút "Xem cách bật" (3 bước Android/app đã cài/iPhone), tắt được (nhớ theo user) | ✅ |
+| Q7 | 🟡 UX | trùng lặp | Home: nút hồ sơ + tab "Cá nhân"; thẻ Thông báo + tab "Thông báo". Chat: camera ở header + thanh nhập | Bỏ nút hồ sơ header; thẻ Thông báo chỉ hiện khi có tin chưa đọc; bỏ camera header (+ dòng phụ bị cắt "Trợ lý n…") | ✅ |
+| Q8 | 🟡 UX | Cộng đồng / toast | Nút "Chia sẻ niềm vui" xuống 2 dòng, lệch ý (bài thật là hỏi bệnh); toast ở góc dưới che ô nhập + nút "Gửi lại" | "Đăng bài" một dòng; toast lên giữa đầu màn, chữ 15px | ✅ |
+| Q9 | 🟡 Thương hiệu | màu | 65 token `@theme` (mẫu Material, có xanh lam/xanh lá) KHÔNG token nào được dùng; ~400 chỗ xám lạnh Tailwind (slate) trộn với nâu ấm; chữ `#c4a898`/`#d4b8a8` 1.8–2.1:1 | Thay bằng 15 token thật; đổi 514 class `-[#hex]` sang token (19 file); slate → xám ấm toàn app (cả trang kỹ sư/admin); chữ nhạt → `#85695c` (4.8:1). Inline style/prop icon vẫn hex (ghi ở CLAUDE.md) | ✅ |
+| Q10 | 🟡 A11y | Thời tiết | Chữ trắng trên thẻ màu thời tiết: nắng 2.1:1, ít mây 2.1:1, mưa 3.7:1; % mưa xanh nhạt 3.7:1 | Giữ ý nghĩa màu (nắng cam, mưa xanh, giông tím) nhưng tông trầm ≥ 4.5:1 (4.6–6.9:1); % mưa `#1d5fa8` | ✅ |
+
+Kiểm tra: lint 0, build OK, vitest 13/13, Playwright e2e 10/10; chụp lại cả 11 màn nông dân + 2 màn staff (1280px) sau sửa.
+
+**Chưa làm (cố ý):** chuyển nốt hex inline style sang token (lucide `color=` không nhận var() chắc chắn → cần đổi cách tô màu icon trước); màn kỹ sư/admin chưa rà cỡ chữ/vùng bấm (desktop, chuột — ít rủi ro hơn).

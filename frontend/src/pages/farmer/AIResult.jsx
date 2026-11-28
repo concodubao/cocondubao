@@ -146,7 +146,7 @@ export default function AIResult() {
       {showReport && (
         <div style={s.overlay} role="dialog" aria-modal="true">
           <div style={s.modal}>
-            <h2 style={{ fontSize: 18, margin: '0 0 14px', color: '#0f172a' }}>Câu trả lời bị lỗi?</h2>
+            <h2 style={{ fontSize: 18, margin: '0 0 14px', color: '#0b1c30' }}>Câu trả lời bị lỗi?</h2>
             {[
               { type: 'wrong_info',         label: 'Thông tin sai' },
               { type: 'irrelevant',         label: 'Không liên quan' },
@@ -163,31 +163,31 @@ export default function AIResult() {
 }
 
 const s = {
-  page:          { height: '100dvh', display: 'flex', flexDirection: 'column', background: '#fdf8f5', fontFamily: "'Noto Sans', sans-serif", maxWidth: 480, margin: '0 auto', position: 'relative' },
-  header:        { display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', background: '#fff', borderBottom: '1px solid #e2e8f0', position: 'sticky', top: 0, zIndex: 10 },
-  iconBtn:       { width: 44, height: 44, background: 'none', border: 'none', cursor: 'pointer', color: '#64748b', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 12 },
-  headerTitle:   { flex: 1, fontSize: 17, fontWeight: 700, color: '#0f172a', textAlign: 'center' },
+  page:          { height: '100dvh', display: 'flex', flexDirection: 'column', background: '#fdf8f5', fontFamily: "'Noto Sans', sans-serif", width: '100%', maxWidth: 480, margin: '0 auto', position: 'relative' },
+  header:        { display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', background: '#fff', borderBottom: '1px solid #f0e0d0', position: 'sticky', top: 0, zIndex: 10 },
+  iconBtn:       { width: 48, height: 48, background: 'none', border: 'none', cursor: 'pointer', color: '#7a6358', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 12 },
+  headerTitle:   { flex: 1, fontSize: 17, fontWeight: 700, color: '#0b1c30', textAlign: 'center' },
   main:          { flex: 1, padding: '16px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 16, paddingBottom: 'max(24px, env(safe-area-inset-bottom))' },
   topContent:    { display: 'flex', flexDirection: 'column', gap: 14, flex: 1 },
   bottomContent: { display: 'flex', flexDirection: 'column', gap: 10 },
   sourceRow:     { display: 'flex', gap: 8, flexWrap: 'wrap' },
-  engineerBadge: { fontSize: 12, background: '#fdf6f0', color: '#2e1505', padding: '5px 12px', borderRadius: 99, fontWeight: 600 },
-  confBadge:     { fontSize: 12, padding: '5px 12px', borderRadius: 99 },
-  answerBox:     { background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, padding: '18px', flex: 1 },
-  answerText:    { fontSize: 17, color: '#0f172a', lineHeight: 1.85, margin: 0, whiteSpace: 'pre-wrap', textAlign: 'left' },
+  engineerBadge: { fontSize: 14, background: '#fdf6f0', color: '#2e1505', padding: '5px 12px', borderRadius: 99, fontWeight: 600 },
+  confBadge:     { fontSize: 14, padding: '5px 12px', borderRadius: 99 },
+  answerBox:     { background: '#fff', border: '1px solid #f0e0d0', borderRadius: 16, padding: '18px', flex: 1 },
+  answerText:    { fontSize: 17, color: '#0b1c30', lineHeight: 1.85, margin: 0, whiteSpace: 'pre-wrap', textAlign: 'left' },
   ttsBtn:        { padding: '13px', fontSize: 15, fontWeight: 600, background: '#fdf6f0', color: '#4B230A', border: '1px solid #f5d5b0', borderRadius: 12, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 },
   actionRow:     { display: 'flex', gap: 10 },
   btnAsk:        { flex: 1, padding: '14px', fontSize: 16, fontWeight: 700, background: '#4B230A', color: '#fff', border: 'none', borderRadius: 14, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  btnHome:       { flex: 1, padding: '14px', fontSize: 16, background: '#fff', color: '#64748b', border: '1px solid #e2e8f0', borderRadius: 14, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  btnHome:       { flex: 1, padding: '14px', fontSize: 16, background: '#fff', color: '#7a6358', border: '1px solid #f0e0d0', borderRadius: 14, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 },
   feedbackRow:   { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16, paddingTop: 2 },
   helpfulBtn:    { display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, fontWeight: 600, color: '#4B230A', background: '#fdf6f0', border: '1px solid #f5d5b0', borderRadius: 99, padding: '7px 16px', cursor: 'pointer' },
   helpfulDone:   { display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, fontWeight: 600, color: '#4B230A' },
   saveBtn:       { display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, fontWeight: 600, color: '#4B230A', background: '#fff', border: '1px solid #f5d5b0', borderRadius: 99, padding: '7px 16px', cursor: 'pointer' },
   savedBtn:      { display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, fontWeight: 600, color: '#fff', background: '#4B230A', border: '1px solid #4B230A', borderRadius: 99, padding: '7px 16px', cursor: 'pointer' },
-  reportLink:    { fontSize: 13, color: '#64748b', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline', textAlign: 'center', padding: '4px 0' },
-  reportedText:  { fontSize: 13, color: '#64748b' },
+  reportLink:    { fontSize: 14, color: '#7a6358', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline', textAlign: 'center', padding: '4px 0' },
+  reportedText:  { fontSize: 14, color: '#7a6358' },
   overlay:       { position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'flex-end' },
   modal:         { background: '#fff', borderRadius: '20px 20px 0 0', padding: '24px 20px 36px', width: '100%', display: 'flex', flexDirection: 'column', gap: 8 },
-  reportBtn:     { padding: '13px', fontSize: 16, background: '#fdf8f5', border: '1px solid #e2e8f0', borderRadius: 10, cursor: 'pointer', color: '#0f172a', textAlign: 'left' },
-  cancelBtn:     { padding: '12px', fontSize: 16, background: 'transparent', border: 'none', cursor: 'pointer', color: '#64748b', textAlign: 'center' },
+  reportBtn:     { padding: '13px', fontSize: 16, background: '#fdf8f5', border: '1px solid #f0e0d0', borderRadius: 10, cursor: 'pointer', color: '#0b1c30', textAlign: 'left' },
+  cancelBtn:     { padding: '12px', fontSize: 16, background: 'transparent', border: 'none', cursor: 'pointer', color: '#7a6358', textAlign: 'center' },
 }

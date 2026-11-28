@@ -12,10 +12,10 @@ const CACHE_TTL   = 60 * 60 * 1000 // 60 phút (giảm số lần gọi Open-Met
 export const WMO_MAP = {
   0:  { label: 'Trời quang',    icon: 'wb_sunny',          color: '#f59e0b' },
   1:  { label: 'Ít mây',        icon: 'partly_cloudy_day', color: '#f59e0b' },
-  2:  { label: 'Nhiều mây',     icon: 'cloud',             color: '#94a3b8' },
-  3:  { label: 'Trời âm u',     icon: 'cloudy',            color: '#64748b' },
-  45: { label: 'Sương mù',      icon: 'foggy',             color: '#94a3b8' },
-  48: { label: 'Sương mù dày',  icon: 'foggy',             color: '#94a3b8' },
+  2:  { label: 'Nhiều mây',     icon: 'cloud',             color: '#85695c' },
+  3:  { label: 'Trời âm u',     icon: 'cloudy',            color: '#7a6358' },
+  45: { label: 'Sương mù',      icon: 'foggy',             color: '#85695c' },
+  48: { label: 'Sương mù dày',  icon: 'foggy',             color: '#85695c' },
   51: { label: 'Mưa phùn nhẹ',  icon: 'grain',             color: '#60a5fa' },
   53: { label: 'Mưa phùn',      icon: 'grain',             color: '#60a5fa' },
   55: { label: 'Mưa phùn nặng', icon: 'grain',             color: '#3b82f6' },
@@ -84,12 +84,15 @@ export function rainTimingLabel(day) {
 // Thẻ trước đây luôn 1 màu xanh dù trời nắng hay mưa. Cho màu đổi theo điều kiện
 // để đỡ đơn điệu và bà con nhìn màu đoán được trời: nắng=cam, ít mây=xanh nhạt,
 // âm u=xám, mưa=xanh, giông=tím.
+// 2026-11-28: giữ ý nghĩa màu nhưng dùng tông TRẦM, ấm (hợp nâu thương hiệu) và đủ
+// tương phản cho chữ trắng ngoài nắng: đầu sáng nhất ≥ 4.5:1 (trước đây nắng 2.1:1,
+// ít mây 2.1:1, mưa 3.7:1 → chữ trắng gần như không đọc được ngoài đồng).
 const WEATHER_THEME = {
-  clear: ['#f59e0b', '#d97706'], // nắng
-  cloud: ['#38bdf8', '#0284c7'], // ít mây
-  fog:   ['#94a3b8', '#475569'], // âm u / sương mù
-  rain:  ['#3b82f6', '#1d4ed8'], // mưa
-  storm: ['#6366f1', '#4338ca'], // giông
+  clear: ['#b45f0a', '#8a4508'], // nắng — cam đất (4.6:1)
+  cloud: ['#2f7396', '#1d5677'], // ít mây — xanh lam trầm (5.2:1)
+  fog:   ['#7a6358', '#5a4436'], // âm u / sương mù — xám nâu (5.6:1)
+  rain:  ['#2a6194', '#1b4670'], // mưa — xanh đậm (6.5:1)
+  storm: ['#5a4fa0', '#3f3680'], // giông — tím trầm (6.9:1)
 }
 export function weatherTheme(code) {
   const c = code ?? 0

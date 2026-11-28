@@ -26,17 +26,17 @@ const SUGGESTIONS = {
 function TypingIndicator() {
   return (
     <div className="flex items-end gap-2 mb-4" aria-label="Cò Con đang trả lời">
-      <div className="w-7 h-7 rounded-xl bg-white border-[1.5px] border-[#f0e0d0]
+      <div className="w-7 h-7 rounded-xl bg-white border-[1.5px] border-line
                       flex items-center justify-center flex-shrink-0 overflow-hidden">
         <img src="/cocon-icon-bg.png" alt="Cò Con" className="w-6 h-6 object-contain" />
       </div>
       <div className="flex items-center gap-1.5 px-4 py-3 bg-white
-                      rounded-[4px_18px_18px_18px] border border-[#f1f5f9] shadow-sm">
-        <span className="w-2 h-2 rounded-full bg-[#4B230A] inline-block"
+                      rounded-[4px_18px_18px_18px] border border-line-soft shadow-sm">
+        <span className="w-2 h-2 rounded-full bg-brand inline-block"
               style={{ animation: 'blink 1.4s ease infinite' }} />
-        <span className="w-2 h-2 rounded-full bg-[#4B230A] inline-block"
+        <span className="w-2 h-2 rounded-full bg-brand inline-block"
               style={{ animation: 'blink 1.4s ease infinite', animationDelay: '0.2s' }} />
-        <span className="w-2 h-2 rounded-full bg-[#4B230A] inline-block"
+        <span className="w-2 h-2 rounded-full bg-brand inline-block"
               style={{ animation: 'blink 1.4s ease infinite', animationDelay: '0.4s' }} />
       </div>
     </div>
@@ -64,6 +64,27 @@ function MessageBubble({ msg, onReport, onSpeak, onEscalate, reviewing, selectin
   const isUser         = msg.role === 'user'
   const isSystem       = msg.role === 'system'
   const isThisSpeaking = speakingMsgId === msg.id
+  // id chuỗi = message đã lưu ở DB (uuid); id số = bản tạm ở client → chưa gửi 👍/Lưu được.
+  const persisted      = typeof msg.id === 'string'
+  const [helpful, setHelpful] = useState(false)
+  const [saved,   setSaved]   = useState(false)
+
+  async function handleHelpful() {
+    setHelpful(true) // lạc quan, không chặn nông dân khi mạng chậm
+    try { await chatAPI.feedback(msg.id, true) } catch { /* im lặng */ }
+  }
+
+  async function handleSave() {
+    const next = !saved
+    setSaved(next)
+    try {
+      if (next) await chatAPI.addBookmark(msg.id)
+      else      await chatAPI.removeBookmark(msg.id)
+    } catch {
+      setSaved(!next)
+      toast.error('Chưa lưu được, bạn thử lại nhé.')
+    }
+  }
   // Bỏ hậu tố cache (_cached / _semcached / _dbcached — khớp rag.js) để xét đúng loại
   // nguồn (đồng bộ với màn AIResult). qa_direct
   // là câu kỹ sư biên soạn → coi như "kỹ sư", không gắn disclaimer thừa.
@@ -81,13 +102,13 @@ function MessageBubble({ msg, onReport, onSpeak, onEscalate, reviewing, selectin
           <div>
             {msg.image_url && (
               <img src={msg.image_url} alt="Ảnh sâu bệnh"
-                className="max-w-[200px] rounded-xl border border-[#f0e0d0] mb-1 block" />
+                className="max-w-[200px] rounded-xl border border-line mb-1 block" />
             )}
-            <div className="max-w-[80%] px-4 py-3 text-[15px] leading-relaxed text-[#0b1c30]
-                            bg-white border border-[#f1f5f9] shadow-sm
+            <div className="max-w-[80%] px-4 py-3 text-[15px] leading-relaxed text-ink
+                            bg-white border border-line-soft shadow-sm
                             rounded-[4px_18px_18px_18px]">
               {baseSource === 'vision' && (
-                <div className="flex items-center gap-1 text-[11px] text-[#7c3aed] mb-1.5">
+                <div className="flex items-center gap-1 text-[14px] text-[#6d28d9] mb-1.5">
                   <span className="material-symbols-outlined text-[14px]">visibility</span>
                   Phân tích ảnh bằng AI Vision
                 </div>
@@ -115,7 +136,7 @@ function MessageBubble({ msg, onReport, onSpeak, onEscalate, reviewing, selectin
               className="max-w-[200px] rounded-xl mb-1 block" />
           )}
           <div className="max-w-[80%] px-4 py-3 text-[15px] leading-relaxed text-white
-                          bg-gradient-to-br from-[#6b3410] to-[#4B230A]
+                          bg-gradient-to-br from-brand-light to-brand
                           rounded-[18px_18px_4px_18px]">
             {msg.content}
           </div>
@@ -126,7 +147,7 @@ function MessageBubble({ msg, onReport, onSpeak, onEscalate, reviewing, selectin
 
       {/* AI action row */}
       {!isUser && !isSystem && (
-        <div className="flex flex-col gap-2 pl-9 max-w-[80%]">
+        <div className="flex flex-col gap-2 pl-9 w-full max-w-[400px]">
           {/* Large TTS button — Stitch spec */}
           <button
             onClick={() => onSpeak(msg.id, msg.content)}
@@ -134,45 +155,74 @@ function MessageBubble({ msg, onReport, onSpeak, onEscalate, reviewing, selectin
             className={`flex items-center justify-center gap-2 w-full h-[48px] rounded-2xl
                         text-[15px] font-bold transition-all
                         ${isThisSpeaking
-                          ? 'bg-[#fef2f2] border border-[#fecaca] text-[#ef4444]'
-                          : 'bg-white border-2 border-[#4B230A] text-[#4B230A]'
+                          ? 'bg-danger-bg border border-[#fecaca] text-danger'
+                          : 'bg-white border-2 border-brand text-brand'
                         }`}
           >
             <span className="material-symbols-outlined text-[20px] ms-fill">
               {isThisSpeaking ? 'stop_circle' : 'volume_up'}
             </span>
-            {isThisSpeaking ? 'Dừng đọc' : '🔊 Nghe câu trả lời'}
+            {isThisSpeaking ? 'Dừng đọc' : 'Nghe câu trả lời'}
           </button>
 
-          {/* Secondary badges */}
-          <div className="flex items-center gap-1.5">
-            {msg.source === 'engineer' && (
-              <span className="flex items-center gap-1 px-2.5 py-1 text-[11px] text-[#2e1505] font-semibold
-                               bg-[#fdf6f0] border border-[#f5d5b0] rounded-lg">
-                <span className="material-symbols-outlined text-[13px] ms-fill">check_circle</span>
-                Kỹ sư xác nhận
+          {/* Nguồn câu trả lời — để bà con biết câu nào kỹ sư đã duyệt */}
+          {isCurated && (
+            <span className="self-start flex items-center gap-1.5 px-3 py-1.5 text-[14px] text-brand-dark font-semibold
+                             bg-surface-tint border border-line-accent rounded-full">
+              <span className="material-symbols-outlined text-[18px] ms-fill">verified</span>
+              {baseSource === 'engineer' ? 'Kỹ sư xác nhận' : 'Kỹ sư biên soạn'}
+            </span>
+          )}
+
+          {/* Hành động phụ — mỗi nút ≥ 44px để bấm một tay ngoài đồng */}
+          <div className="flex flex-wrap items-center gap-2">
+            {persisted && (helpful ? (
+              <span className="flex items-center gap-1.5 min-h-[44px] px-2 text-[14px] font-semibold text-brand">
+                <span className="material-symbols-outlined text-[18px] ms-fill">thumb_up</span>
+                Cảm ơn bạn!
               </span>
+            ) : (
+              <button
+                onClick={handleHelpful}
+                aria-label="Câu trả lời hữu ích"
+                className="flex items-center gap-1.5 min-h-[44px] px-3.5 text-[14px] font-semibold text-brand
+                           bg-surface-tint border border-line-accent rounded-full"
+              >
+                <span className="material-symbols-outlined text-[18px]">thumb_up</span>
+                Hữu ích
+              </button>
+            ))}
+            {persisted && (
+              <button
+                onClick={handleSave}
+                aria-pressed={saved}
+                aria-label={saved ? 'Bỏ lưu câu trả lời' : 'Lưu câu trả lời'}
+                className={`flex items-center gap-1.5 min-h-[44px] px-3.5 text-[14px] font-semibold rounded-full border
+                  ${saved ? 'bg-brand border-brand text-white' : 'bg-white border-line-accent text-brand'}`}
+              >
+                <span className={`material-symbols-outlined text-[18px] ${saved ? 'ms-fill' : ''}`}>bookmark</span>
+                {saved ? 'Đã lưu' : 'Lưu'}
+              </button>
             )}
             <button
               onClick={() => onReport(msg.id)}
               aria-label="Báo câu trả lời sai"
-              className="flex items-center gap-1 px-2.5 py-1 text-[11px] text-[#7a6358]
-                         bg-white border border-[#f0e0d0] rounded-lg"
+              className="flex items-center gap-1 min-h-[44px] px-2 text-[14px] font-semibold text-muted-strong"
             >
-              <span className="material-symbols-outlined text-[13px]">flag</span>
-              Báo lỗi
+              <span className="material-symbols-outlined text-[18px]">flag</span>
+              <span className="underline underline-offset-4">Báo sai</span>
             </button>
-            {msg.source !== 'engineer' && (
+            {baseSource !== 'engineer' && (
               <button
                 onClick={() => onEscalate(msg.id)}
                 disabled={reviewing}
                 aria-label="Hỏi lại kỹ sư"
-                className={`flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold rounded-lg
+                className={`flex items-center gap-1.5 min-h-[44px] px-3.5 text-[14px] font-semibold rounded-full
                   ${reviewing
-                    ? 'text-[#2e1505] bg-[#fdf6f0] border border-[#f5d5b0]'
-                    : 'text-[#4B230A] bg-white border border-[#4B230A]'}`}
+                    ? 'text-brand-dark bg-surface-tint border border-line-accent'
+                    : 'text-brand bg-white border border-brand'}`}
               >
-                <span className="material-symbols-outlined text-[13px] ms-fill">support_agent</span>
+                <span className="material-symbols-outlined text-[18px] ms-fill">support_agent</span>
                 Hỏi lại kỹ sư
               </button>
             )}
@@ -193,8 +243,8 @@ function CropSelector({ crops, activeCrop, onChange }) {
       <button
         onClick={() => setOpen(v => !v)}
         aria-haspopup="listbox"
-        className="flex items-center gap-1 px-3 py-1.5 border-[1.5px] border-[#f5d5b0]
-                   rounded-full bg-[#fdf6f0] text-[13px] text-[#4B230A] font-semibold"
+        className="flex items-center gap-1 px-3 min-h-[44px] border-[1.5px] border-line-accent
+                   rounded-full bg-surface-tint text-[14px] text-brand font-semibold whitespace-nowrap"
       >
         <span className="material-symbols-outlined text-[15px] ms-fill">eco</span>
         {label}
@@ -203,7 +253,7 @@ function CropSelector({ crops, activeCrop, onChange }) {
       {open && (
         <div
           role="listbox"
-          className="absolute top-[110%] right-0 bg-white border border-[#f0e0d0]
+          className="absolute top-[110%] right-0 bg-white border border-line
                      rounded-2xl shadow-lg z-50 min-w-[130px] overflow-hidden"
         >
           {crops.map(id => {
@@ -217,11 +267,11 @@ function CropSelector({ crops, activeCrop, onChange }) {
                 onClick={() => { onChange(id); setOpen(false) }}
                 className={`flex items-center gap-2 w-full px-4 py-3 text-[14px] text-left
                             ${id === activeCrop
-                              ? 'bg-[#fdf6f0] text-[#4B230A] font-semibold'
-                              : 'text-[#0b1c30]'
+                              ? 'bg-surface-tint text-brand font-semibold'
+                              : 'text-ink'
                             }`}
               >
-                <span className={`material-symbols-outlined text-[16px] ${id === activeCrop ? 'ms-fill text-[#4B230A]' : 'text-[#7a6358]'}`}>
+                <span className={`material-symbols-outlined text-[16px] ${id === activeCrop ? 'ms-fill text-brand' : 'text-muted'}`}>
                   {opt.icon}
                 </span>
                 {opt.label}
@@ -400,29 +450,27 @@ export default function ChatMain() {
   }
 
   return (
-    <div className="h-dvh flex flex-col bg-[#fdf8f5] max-w-[480px] mx-auto">
+    <div className="h-dvh flex flex-col bg-surface max-w-[480px] mx-auto">
 
       {/* ── Header ─────────────────────────────────────────────── */}
       <header className="flex items-center gap-2 px-3 py-2.5 bg-white
-                         border-b border-[#f1f5f9] shadow-[0_1px_6px_rgba(0,0,0,0.04)]
+                         border-b border-line-soft shadow-[0_1px_6px_rgba(0,0,0,0.04)]
                          sticky top-0 z-10">
         <button
           onClick={() => navigate('/home')}
           aria-label="Quay lại"
-          className="w-10 h-10 flex items-center justify-center rounded-2xl text-[#7a6358] flex-shrink-0"
+          className="w-12 h-12 flex items-center justify-center rounded-2xl text-muted flex-shrink-0"
         >
-          <span className="material-symbols-outlined text-[22px]">arrow_back</span>
+          <span className="material-symbols-outlined text-[24px]">arrow_back</span>
         </button>
 
-        <div className="flex-1 flex items-center gap-2.5 justify-center">
-          <div className="w-9 h-9 rounded-[12px] bg-white border border-[#f0e0d0]
+        <div className="flex-1 min-w-0 flex items-center gap-2.5 justify-center">
+          <div className="w-9 h-9 rounded-[12px] bg-white border border-line
                           flex items-center justify-center flex-shrink-0 overflow-hidden">
             <img src="/cocon-icon-bg.png" alt="Cò Con" className="w-8 h-8 object-contain" />
           </div>
-          <div>
-            <div className="text-[15px] font-bold text-[#0b1c30] leading-tight">Cò Con</div>
-            <div className="text-[11px] text-[#7a6358]">Trợ lý nông nghiệp AI</div>
-          </div>
+          {/* Bỏ dòng phụ "Trợ lý nông nghiệp": máy 360px có chọn cây thì bị cắt "Trợ lý n…". */}
+          <div className="min-w-0 text-[18px] font-bold text-ink leading-tight truncate">Cò Con</div>
         </div>
 
         {userCrops.length >= 2 && (
@@ -432,17 +480,11 @@ export default function ChatMain() {
         <button
           onClick={() => navigate('/chat/history')}
           aria-label="Lịch sử chat"
-          className="w-10 h-10 flex items-center justify-center rounded-2xl text-[#7a6358] flex-shrink-0"
+          className="w-12 h-12 flex items-center justify-center rounded-2xl text-muted flex-shrink-0"
         >
-          <span className="material-symbols-outlined text-[22px]">history</span>
+          <span className="material-symbols-outlined text-[24px]">history</span>
         </button>
-        <button
-          onClick={() => navigate('/chat/image', { state: { sessionId, cropType: activeCrop } })}
-          aria-label="Gửi ảnh sâu bệnh"
-          className="w-10 h-10 flex items-center justify-center rounded-2xl text-[#7a6358] flex-shrink-0"
-        >
-          <span className="material-symbols-outlined text-[22px]">photo_camera</span>
-        </button>
+        {/* Nút chụp ảnh chỉ còn ở thanh nhập (cạnh ô gõ) — bản ở header là trùng lặp. */}
       </header>
 
       {/* ── Chat area ──────────────────────────────────────────── */}
@@ -450,18 +492,18 @@ export default function ChatMain() {
             role="log" aria-live="polite" aria-label="Lịch sử chat">
 
         {loadingHist && (
-          <p className="text-center text-[13px] text-[#7a6358] py-4">
+          <p className="text-center text-[14px] text-muted py-4">
             Đang tải lịch sử chat...
           </p>
         )}
 
         {messages.length === 0 && !loadingHist && (
           <div className="flex flex-col items-center gap-4 pt-8">
-            <div className="rounded-[22px] bg-white border-2 border-[#f0e0d0]
+            <div className="rounded-[22px] bg-white border-2 border-line
                             flex items-center justify-center overflow-hidden" style={{ width: 72, height: 72 }}>
               <img src="/cocon-icon-bg.png" alt="Cò Con" className="w-16 h-16 object-contain" />
             </div>
-            <p className="text-[15px] text-[#7a6358] text-center m-0">
+            <p className="text-[15px] text-muted text-center m-0">
               Xin chào! Bạn cần hỏi gì về cây trồng không?
             </p>
             <div className="w-full flex flex-col gap-2 mt-1">
@@ -469,8 +511,8 @@ export default function ChatMain() {
                 <button
                   key={sg}
                   onClick={() => handleSend(sg)}
-                  className="w-full px-4 py-3 bg-white border border-[#f0e0d0] rounded-2xl
-                             text-[14px] text-[#0b1c30] text-left leading-snug"
+                  className="w-full px-4 py-3 bg-white border border-line rounded-2xl
+                             text-[14px] text-ink text-left leading-snug"
                 >
                   {sg}
                 </button>
@@ -496,32 +538,38 @@ export default function ChatMain() {
       </main>
 
       {/* ── Input bar ──────────────────────────────────────────── */}
-      <footer className="px-3 py-2.5 bg-white border-t border-[#f1f5f9]
+      <footer className="px-3 py-2.5 bg-white border-t border-line-soft
                          shadow-[0_-1px_8px_rgba(0,0,0,0.04)] sticky bottom-0"
               style={{ paddingBottom: 'max(10px, env(safe-area-inset-bottom))' }}>
-        {failed && <div className="mb-2 rounded-xl bg-amber-50 p-3" role="status">
-          <p>Chưa nhận được phản hồi cho câu “{failed.text}”.</p>
-          <button disabled={loading} className="mr-4 py-2 font-bold" onClick={() => handleSend(failed.text, failed)}>Gửi lại</button>
-          <button disabled={loading} onClick={() => {
-            setFailed(null)
-            try { sessionStorage.removeItem(pendingKey) } catch { /* storage unavailable */ }
-          }}>Bỏ qua</button>
+        {failed && <div className="mb-2 rounded-2xl bg-[#fff8e8] border border-[#fde68a] p-3" role="status">
+          <p className="text-[15px] text-[#78350f] leading-snug">Chưa nhận được phản hồi cho câu “{failed.text}”.</p>
+          <div className="flex gap-2 mt-2">
+            <button disabled={loading}
+              className="min-h-[44px] px-5 rounded-full bg-brand text-white text-[15px] font-bold disabled:opacity-50"
+              onClick={() => handleSend(failed.text, failed)}>Gửi lại</button>
+            <button disabled={loading}
+              className="min-h-[44px] px-4 rounded-full text-[15px] font-semibold text-muted-strong"
+              onClick={() => {
+                setFailed(null)
+                try { sessionStorage.removeItem(pendingKey) } catch { /* storage unavailable */ }
+              }}>Bỏ qua</button>
+          </div>
         </div>}
         {sttError && (
-          <p className="text-[12px] text-[#ba1a1a] text-center mb-1.5">{sttError}</p>
+          <p className="text-[14px] text-[#ba1a1a] text-center mb-1.5">{sttError}</p>
         )}
         {isProcessing && (
-          <p className="text-[12px] text-[#7c3aed] text-center mb-1.5">
-            ⏳ Đang nhận dạng giọng nói...
+          <p className="text-[14px] text-[#6d28d9] text-center mb-1.5">
+            Đang nhận dạng giọng nói...
           </p>
         )}
         <div className="flex items-end gap-2">
           <button
             onClick={() => navigate('/chat/image', { state: { sessionId, cropType: activeCrop } })}
             aria-label="Gửi ảnh sâu bệnh"
-            className="w-11 h-11 rounded-full bg-[#f0e0d0] flex items-center justify-center flex-shrink-0"
+            className="w-11 h-11 rounded-full bg-line flex items-center justify-center flex-shrink-0"
           >
-            <span className="material-symbols-outlined text-[20px] text-[#7a6358]">photo_camera</span>
+            <span className="material-symbols-outlined text-[20px] text-muted">photo_camera</span>
           </button>
           <textarea
             ref={textareaRef}
@@ -531,9 +579,9 @@ export default function ChatMain() {
             placeholder="Nhập câu hỏi hoặc nhấn mic..."
             rows={1}
             aria-label="Nhập câu hỏi"
-            className="flex-1 px-4 py-3 text-[15px] text-[#0b1c30] bg-[#fdf8f5]
-                       border-[1.5px] border-[#f0e0d0] rounded-2xl resize-none
-                       leading-snug overflow-y-auto placeholder-[#d4b8a8]"
+            className="flex-1 min-w-0 px-4 py-3 text-[16px] text-ink bg-white
+                       border-[1.5px] border-line-strong rounded-2xl resize-none
+                       leading-snug overflow-y-auto placeholder-muted"
             style={{ maxHeight: 120 }}
           />
           <button
@@ -543,21 +591,21 @@ export default function ChatMain() {
             className={`w-11 h-11 rounded-full flex items-center justify-center
                         flex-shrink-0 transition-all
                         ${isListening
-                          ? 'bg-[#EF4444] shadow-[0_2px_8px_rgba(239,68,68,0.4)]'
-                          : 'bg-[#f0e0d0]'
+                          ? 'bg-danger shadow-[0_2px_8px_rgba(239,68,68,0.4)]'
+                          : 'bg-line'
                         }`}
             style={isListening ? { animation: 'pulse 1s infinite' } : {}}
           >
             {isListening
               ? <VolumeWave volume={volume} />
-              : <span className="material-symbols-outlined text-[20px] text-[#7a6358]">mic</span>
+              : <span className="material-symbols-outlined text-[20px] text-muted">mic</span>
             }
           </button>
           <button
             onClick={() => handleSend()}
             disabled={!inputText.trim() || loading || !!failed}
             aria-label="Gửi câu hỏi"
-            className="w-11 h-11 rounded-full bg-gradient-to-br from-[#6b3410] to-[#4B230A]
+            className="w-11 h-11 rounded-full bg-gradient-to-br from-brand-light to-brand
                        flex items-center justify-center flex-shrink-0
                        shadow-[0_2px_8px_rgba(75,35,10,0.3)]
                        disabled:opacity-40 transition-opacity"
@@ -576,8 +624,8 @@ export default function ChatMain() {
           onClick={e => e.target === e.currentTarget && setShowReport(null)}
         >
           <div className="bg-white rounded-t-[28px] px-5 pt-3 pb-10 w-full flex flex-col gap-2 slide-up">
-            <div className="w-10 h-1 bg-[#f0e0d0] rounded-full mx-auto mb-3" />
-            <h2 className="text-[17px] font-bold text-[#0b1c30] mb-2">Câu trả lời bị lỗi?</h2>
+            <div className="w-10 h-1 bg-line rounded-full mx-auto mb-3" />
+            <h2 className="text-[17px] font-bold text-ink mb-2">Câu trả lời bị lỗi?</h2>
             {[
               { type: 'wrong_info',         label: 'Thông tin sai' },
               { type: 'irrelevant',         label: 'Không liên quan đến câu hỏi' },
@@ -586,15 +634,15 @@ export default function ChatMain() {
               <button
                 key={type}
                 onClick={() => handleReport(showReport, type)}
-                className="w-full px-4 py-4 text-[15px] text-[#0b1c30] text-left
-                           bg-[#fdf8f5] border border-[#f0e0d0] rounded-2xl"
+                className="w-full px-4 py-4 text-[15px] text-ink text-left
+                           bg-surface border border-line rounded-2xl"
               >
                 {label}
               </button>
             ))}
             <button
               onClick={() => setShowReport(null)}
-              className="py-3 text-[15px] text-[#7a6358] text-center"
+              className="py-3 text-[15px] text-muted text-center"
             >
               Bỏ qua
             </button>

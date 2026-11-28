@@ -18,7 +18,7 @@ function StatusBadge({ status }) {
     draft:     { label: 'Chờ duyệt',   bg: '#fffbeb', color: '#d97706' },
     embedding: { label: 'Đang embed…', bg: '#eff6ff', color: '#2563eb' },
     approved:  { label: 'Đang dùng',   bg: '#fdf6f0', color: '#4B230A' },
-    archived:  { label: 'Lưu trữ',     bg: '#f1f5f9', color: '#64748b' },
+    archived:  { label: 'Lưu trữ',     bg: '#f5ece4', color: '#7a6358' },
   }
   const c = MAP[status] || MAP.draft
   return (
@@ -66,24 +66,24 @@ function UploadForm({ onSuccess }) {
 
   return (
     <div style={styles.uploadCard}>
-      <p style={{ fontSize: 14, fontWeight: 700, color: '#0f172a', margin: 0 }}>Upload tài liệu mới</p>
+      <p style={{ fontSize: 14, fontWeight: 700, color: '#0b1c30', margin: 0 }}>Upload tài liệu mới</p>
       <input ref={fileRef} type="file" accept=".pdf,.docx,.txt"
         onChange={e => { setFile(e.target.files[0]); setError('') }}
         style={{ display: 'none' }} />
       <button onClick={() => fileRef.current?.click()} style={styles.filePicker}>
         {file
           ? <><FileText size={16} color="#4B230A" strokeWidth={2} /> <span style={{ flex: 1, textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis' }}>{file.name}</span></>
-          : <><FolderOpen size={16} color="#64748b" strokeWidth={1.5} /> <span>Chọn file PDF / DOCX / TXT</span></>
+          : <><FolderOpen size={16} color="#7a6358" strokeWidth={1.5} /> <span>Chọn file PDF / DOCX / TXT</span></>
         }
       </button>
       <input type="text" placeholder="Tên tài liệu" value={title} onChange={e => setTitle(e.target.value)} style={styles.input} />
       <input type="text" placeholder="Nguồn (không bắt buộc)" value={source} onChange={e => setSource(e.target.value)} style={styles.input} />
       <div>
-        <p style={{ fontSize: 13, color: '#64748b', margin: '0 0 6px' }}>Áp dụng cho cây trồng nào?</p>
+        <p style={{ fontSize: 13, color: '#7a6358', margin: '0 0 6px' }}>Áp dụng cho cây trồng nào?</p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           {CROP_OPTIONS.map(c => (
             <button key={c.id} onClick={() => toggleCrop(c.id)} aria-pressed={crops.includes(c.id)}
-              style={{ ...styles.cropBtn, background: crops.includes(c.id) ? '#fdf6f0' : '#fff', border: `1.5px solid ${crops.includes(c.id) ? '#4B230A' : '#e2e8f0'}`, color: crops.includes(c.id) ? '#4B230A' : '#64748b', fontWeight: crops.includes(c.id) ? 700 : 400 }}>
+              style={{ ...styles.cropBtn, background: crops.includes(c.id) ? '#fdf6f0' : '#fff', border: `1.5px solid ${crops.includes(c.id) ? '#4B230A' : '#f0e0d0'}`, color: crops.includes(c.id) ? '#4B230A' : '#7a6358', fontWeight: crops.includes(c.id) ? 700 : 400 }}>
               {c.label}
             </button>
           ))}
@@ -127,8 +127,8 @@ function QAForm({ onSuccess }) {
 
   return (
     <div style={styles.uploadCard}>
-      <p style={{ fontSize: 14, fontWeight: 700, color: '#0f172a', margin: 0 }}>Soạn cặp Hỏi–Đáp chuẩn</p>
-      <p style={{ fontSize: 12.5, color: '#64748b', margin: 0, lineHeight: 1.5 }}>
+      <p style={{ fontSize: 14, fontWeight: 700, color: '#0b1c30', margin: 0 }}>Soạn cặp Hỏi–Đáp chuẩn</p>
+      <p style={{ fontSize: 12.5, color: '#7a6358', margin: 0, lineHeight: 1.5 }}>
         Khi nông dân hỏi câu tương tự, AI sẽ trả thẳng câu trả lời này (khỏi tốn quota). Dùng cho câu hay gặp, cần đáp án chính xác.
       </p>
       <textarea placeholder="Câu hỏi của nông dân — vd: Lúa bị vàng lá phải làm sao?"
@@ -136,11 +136,11 @@ function QAForm({ onSuccess }) {
       <textarea placeholder="Câu trả lời chuẩn — viết đúng, ngắn gọn, dễ hiểu cho bà con"
         value={answer} onChange={e => setAnswer(e.target.value)} rows={5} style={styles.textarea} />
       <div>
-        <p style={{ fontSize: 13, color: '#64748b', margin: '0 0 6px' }}>Áp dụng cho cây trồng nào? (không bắt buộc)</p>
+        <p style={{ fontSize: 13, color: '#7a6358', margin: '0 0 6px' }}>Áp dụng cho cây trồng nào? (không bắt buộc)</p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           {CROP_OPTIONS.map(c => (
             <button key={c.id} onClick={() => toggleCrop(c.id)} aria-pressed={crops.includes(c.id)}
-              style={{ ...styles.cropBtn, background: crops.includes(c.id) ? '#fdf6f0' : '#fff', border: `1.5px solid ${crops.includes(c.id) ? '#4B230A' : '#e2e8f0'}`, color: crops.includes(c.id) ? '#4B230A' : '#64748b', fontWeight: crops.includes(c.id) ? 700 : 400 }}>
+              style={{ ...styles.cropBtn, background: crops.includes(c.id) ? '#fdf6f0' : '#fff', border: `1.5px solid ${crops.includes(c.id) ? '#4B230A' : '#f0e0d0'}`, color: crops.includes(c.id) ? '#4B230A' : '#7a6358', fontWeight: crops.includes(c.id) ? 700 : 400 }}>
               {c.label}
             </button>
           ))}
@@ -203,7 +203,7 @@ function DocCard({ doc, onApprove, onArchive, onDelete, onPreview, approving, de
           </button>
         )}
         {doc.status === 'archived' && (
-          <span style={{ fontSize: 12, color: '#64748b' }}>Đã lưu trữ — không dùng trong RAG</span>
+          <span style={{ fontSize: 12, color: '#7a6358' }}>Đã lưu trữ — không dùng trong RAG</span>
         )}
         {canDelete && (
           <button onClick={() => onDelete(doc.id, doc.title)} disabled={isDeleting}
@@ -228,14 +228,14 @@ function DocPreviewModal({ id, onClose, onApprove, approving }) {
       <div style={styles.previewModal}>
         <div style={styles.previewHead}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ fontSize: 15, fontWeight: 700, color: '#0f172a', margin: 0 }}>{doc?.title || 'Đang tải...'}</p>
-            {doc?.source && <p style={{ fontSize: 12, color: '#64748b', margin: '2px 0 0' }}>{doc.source}</p>}
+            <p style={{ fontSize: 15, fontWeight: 700, color: '#0b1c30', margin: 0 }}>{doc?.title || 'Đang tải...'}</p>
+            {doc?.source && <p style={{ fontSize: 12, color: '#7a6358', margin: '2px 0 0' }}>{doc.source}</p>}
           </div>
           <button onClick={onClose} aria-label="Đóng" style={styles.iconBtn}><X size={20} /></button>
         </div>
         <div style={styles.previewBody}>
           {isLoading
-            ? <p style={{ color: '#64748b', textAlign: 'center', padding: 20 }}>Đang tải nội dung...</p>
+            ? <p style={{ color: '#7a6358', textAlign: 'center', padding: 20 }}>Đang tải nội dung...</p>
             : <pre style={styles.previewText}>{doc?.content || '(Tài liệu không có nội dung)'}</pre>}
         </div>
         {doc?.status === 'draft' && (
@@ -382,7 +382,7 @@ export default function Knowledge() {
       <div style={styles.filterRow} role="tablist">
         {FILTERS.map(f => (
           <button key={f.key} role="tab" aria-selected={filter === f.key} onClick={() => setFilter(f.key)}
-            style={{ ...styles.filterBtn, background: filter === f.key ? '#4B230A' : 'transparent', color: filter === f.key ? '#fff' : '#64748b', fontWeight: filter === f.key ? 700 : 400 }}>
+            style={{ ...styles.filterBtn, background: filter === f.key ? '#4B230A' : 'transparent', color: filter === f.key ? '#fff' : '#7a6358', fontWeight: filter === f.key ? 700 : 400 }}>
             {f.label}
           </button>
         ))}
@@ -391,7 +391,7 @@ export default function Knowledge() {
       {/* Search box */}
       <div style={{ padding: '8px 14px 0' }}>
         <div style={styles.searchBox}>
-          <Search size={15} color="#64748b" strokeWidth={2} />
+          <Search size={15} color="#7a6358" strokeWidth={2} />
           <input
             type="search"
             placeholder="Tìm theo tên, nguồn, loại cây..."
@@ -401,18 +401,18 @@ export default function Knowledge() {
             aria-label="Tìm kiếm tài liệu"
           />
           {search && (
-            <button onClick={() => setSearch('')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748b', padding: 0 }} aria-label="Xóa tìm kiếm">✕</button>
+            <button onClick={() => setSearch('')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#7a6358', padding: 0 }} aria-label="Xóa tìm kiếm">✕</button>
           )}
         </div>
       </div>
 
       <main style={styles.main} role="region" aria-label="Danh sách tài liệu" aria-live="polite">
         {isLoading ? (
-          <p style={{ color: '#64748b', textAlign: 'center', padding: 24 }}>Đang tải...</p>
+          <p style={{ color: '#7a6358', textAlign: 'center', padding: 24 }}>Đang tải...</p>
         ) : filteredDocs.length === 0 ? (
           <div style={styles.empty}>
-            <FolderOpen size={40} color="#e2e8f0" strokeWidth={1} />
-            <p style={{ color: '#64748b', fontSize: 15, textAlign: 'center' }}>
+            <FolderOpen size={40} color="#f0e0d0" strokeWidth={1} />
+            <p style={{ color: '#7a6358', fontSize: 15, textAlign: 'center' }}>
               {search ? `Không tìm thấy tài liệu nào cho "${search}"` : 'Chưa có tài liệu nào. Upload file đầu tiên ngay nhé!'}
             </p>
           </div>
@@ -448,42 +448,42 @@ export default function Knowledge() {
 
 const styles = {
   page:           { minHeight: '100dvh', display: 'flex', flexDirection: 'column', background: '#fdf8f5', fontFamily: "'Noto Sans', sans-serif", maxWidth: 1080, margin: '0 auto', width: '100%' },
-  header:         { display: 'flex', alignItems: 'center', gap: 8, padding: '12px 16px', background: '#fff', borderBottom: '1px solid #f1f5f9', position: 'sticky', top: 0, zIndex: 10, boxShadow: '0 1px 6px rgba(0,0,0,0.04)' },
-  iconBtn:        { width: 40, height: 40, background: 'none', border: 'none', cursor: 'pointer', color: '#64748b', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
+  header:         { display: 'flex', alignItems: 'center', gap: 8, padding: '12px 16px', background: '#fff', borderBottom: '1px solid #f5ece4', position: 'sticky', top: 0, zIndex: 10, boxShadow: '0 1px 6px rgba(0,0,0,0.04)' },
+  iconBtn:        { width: 40, height: 40, background: 'none', border: 'none', cursor: 'pointer', color: '#7a6358', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
   title:          { fontSize: 18, fontWeight: 800, color: '#0b1c30', margin: 0 },
-  statsRow:       { display: 'flex', padding: '12px 14px', background: '#fff', borderBottom: '1px solid #e2e8f0' },
+  statsRow:       { display: 'flex', padding: '12px 14px', background: '#fff', borderBottom: '1px solid #f0e0d0' },
   stat:           { flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 },
-  statNum:        { fontSize: 22, fontWeight: 700, color: '#0f172a' },
-  statLabel:      { fontSize: 11, color: '#64748b' },
+  statNum:        { fontSize: 22, fontWeight: 700, color: '#0b1c30' },
+  statLabel:      { fontSize: 11, color: '#7a6358' },
   btnToggleUpload:{ width: '100%', padding: '11px', fontSize: 14, fontWeight: 600, background: '#fdf6f0', color: '#4B230A', border: '1.5px dashed #f5d5b0', borderRadius: 10, cursor: 'pointer', margin: '12px 0 0' },
-  uploadCard:     { background: '#fff', border: '1px solid #e2e8f0', borderRadius: 14, padding: '14px', marginTop: 8, display: 'flex', flexDirection: 'column', gap: 10 },
-  filePicker:     { display: 'flex', alignItems: 'center', gap: 10, padding: '11px 13px', background: '#fdf8f5', border: '2px dashed #f5d5b0', borderRadius: 8, cursor: 'pointer', fontSize: 14, color: '#64748b', width: '100%', textAlign: 'left', overflow: 'hidden' },
-  input:          { padding: '10px 12px', fontSize: 14, borderRadius: 8, border: '1.5px solid #e2e8f0', outline: 'none', color: '#0f172a', background: '#fff', width: '100%', boxSizing: 'border-box' },
-  textarea:       { padding: '10px 12px', fontSize: 14, borderRadius: 8, border: '1.5px solid #e2e8f0', outline: 'none', color: '#0f172a', background: '#fff', width: '100%', boxSizing: 'border-box', fontFamily: "'Noto Sans', sans-serif", resize: 'vertical', lineHeight: 1.5 },
+  uploadCard:     { background: '#fff', border: '1px solid #f0e0d0', borderRadius: 14, padding: '14px', marginTop: 8, display: 'flex', flexDirection: 'column', gap: 10 },
+  filePicker:     { display: 'flex', alignItems: 'center', gap: 10, padding: '11px 13px', background: '#fdf8f5', border: '2px dashed #f5d5b0', borderRadius: 8, cursor: 'pointer', fontSize: 14, color: '#7a6358', width: '100%', textAlign: 'left', overflow: 'hidden' },
+  input:          { padding: '10px 12px', fontSize: 14, borderRadius: 8, border: '1.5px solid #f0e0d0', outline: 'none', color: '#0b1c30', background: '#fff', width: '100%', boxSizing: 'border-box' },
+  textarea:       { padding: '10px 12px', fontSize: 14, borderRadius: 8, border: '1.5px solid #f0e0d0', outline: 'none', color: '#0b1c30', background: '#fff', width: '100%', boxSizing: 'border-box', fontFamily: "'Noto Sans', sans-serif", resize: 'vertical', lineHeight: 1.5 },
   cropBtn:        { padding: '6px 12px', borderRadius: 99, cursor: 'pointer', fontSize: 13, transition: 'all 0.15s' },
   errorText:      { color: '#ef4444', fontSize: 13, background: '#fef2f2', padding: '8px 10px', borderRadius: 8, margin: 0 },
   btnUpload:      { padding: '11px', fontSize: 15, fontWeight: 700, background: '#4B230A', color: '#fff', border: 'none', borderRadius: 10, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  filterRow:      { display: 'flex', padding: '8px 12px', gap: 6, background: '#fff', borderBottom: '1px solid #e2e8f0', overflowX: 'auto' },
+  filterRow:      { display: 'flex', padding: '8px 12px', gap: 6, background: '#fff', borderBottom: '1px solid #f0e0d0', overflowX: 'auto' },
   filterBtn:      { padding: '6px 12px', borderRadius: 99, border: 'none', cursor: 'pointer', fontSize: 13, whiteSpace: 'nowrap' },
   main:           { flex: 1, padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 10 },
   empty:          { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 40 },
-  docCard:        { background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: '13px 14px', display: 'flex', flexDirection: 'column', gap: 8 },
+  docCard:        { background: '#fff', border: '1px solid #f0e0d0', borderRadius: 12, padding: '13px 14px', display: 'flex', flexDirection: 'column', gap: 8 },
   docHead:        { display: 'flex', gap: 10, alignItems: 'flex-start' },
-  docTitle:       { fontSize: 14, fontWeight: 700, color: '#0f172a', margin: 0, lineHeight: 1.4 },
-  docSource:      { fontSize: 12, color: '#64748b', margin: '3px 0 0', display: 'flex', alignItems: 'center', gap: 4 },
+  docTitle:       { fontSize: 14, fontWeight: 700, color: '#0b1c30', margin: 0, lineHeight: 1.4 },
+  docSource:      { fontSize: 12, color: '#7a6358', margin: '3px 0 0', display: 'flex', alignItems: 'center', gap: 4 },
   tag:            { fontSize: 12, padding: '2px 8px', borderRadius: 99, background: '#fdf6f0', color: '#4B230A' },
   docActions:     { display: 'flex', gap: 8, flexWrap: 'wrap' },
   btnApprove:     { padding: '8px 12px', fontSize: 13, fontWeight: 700, background: '#4B230A', color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5 },
-  btnArchive:     { padding: '7px 12px', fontSize: 13, background: 'transparent', color: '#64748b', border: '1px solid #e2e8f0', borderRadius: 8, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 },
+  btnArchive:     { padding: '7px 12px', fontSize: 13, background: 'transparent', color: '#7a6358', border: '1px solid #f0e0d0', borderRadius: 8, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 },
   btnDelete:      { padding: '7px 12px', fontSize: 13, background: 'transparent', color: '#ef4444', border: '1px solid #fecaca', borderRadius: 8, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 },
-  searchBox:      { display: 'flex', alignItems: 'center', gap: 8, background: '#fff', border: '1.5px solid #e2e8f0', borderRadius: 10, padding: '8px 12px', marginBottom: 2 },
-  searchInput:    { flex: 1, border: 'none', outline: 'none', fontSize: 14, color: '#0f172a', background: 'transparent', fontFamily: "'Noto Sans', sans-serif" },
+  searchBox:      { display: 'flex', alignItems: 'center', gap: 8, background: '#fff', border: '1.5px solid #f0e0d0', borderRadius: 10, padding: '8px 12px', marginBottom: 2 },
+  searchInput:    { flex: 1, border: 'none', outline: 'none', fontSize: 14, color: '#0b1c30', background: 'transparent', fontFamily: "'Noto Sans', sans-serif" },
   errorBanner:    { display: 'flex', alignItems: 'flex-start', gap: 6, background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 8, padding: '8px 10px', color: '#dc2626', fontSize: 12, lineHeight: 1.5 },
   btnView:        { display: 'flex', alignItems: 'center', gap: 4, padding: '7px 12px', fontSize: 13, fontWeight: 600, background: '#fdf8f5', color: '#4B230A', border: '1px solid #f0e0d0', borderRadius: 8, cursor: 'pointer' },
   overlay:        { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 },
   previewModal:   { background: '#fff', width: '100%', maxWidth: 640, maxHeight: '86dvh', borderRadius: 18, display: 'flex', flexDirection: 'column', boxShadow: '0 12px 40px rgba(0,0,0,0.22)' },
-  previewHead:    { display: 'flex', alignItems: 'flex-start', gap: 10, padding: '14px 16px', borderBottom: '1px solid #f1f5f9' },
+  previewHead:    { display: 'flex', alignItems: 'flex-start', gap: 10, padding: '14px 16px', borderBottom: '1px solid #f5ece4' },
   previewBody:    { flex: 1, overflowY: 'auto', padding: '14px 16px' },
-  previewText:    { margin: 0, whiteSpace: 'pre-wrap', wordBreak: 'break-word', fontFamily: "'Noto Sans', sans-serif", fontSize: 14, lineHeight: 1.6, color: '#0f172a' },
-  previewFoot:    { padding: '12px 16px', borderTop: '1px solid #f1f5f9' },
+  previewText:    { margin: 0, whiteSpace: 'pre-wrap', wordBreak: 'break-word', fontFamily: "'Noto Sans', sans-serif", fontSize: 14, lineHeight: 1.6, color: '#0b1c30' },
+  previewFoot:    { padding: '12px 16px', borderTop: '1px solid #f5ece4' },
 }

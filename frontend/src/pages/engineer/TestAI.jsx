@@ -118,9 +118,9 @@ export default function TestAI() {
                 maxWidth: '82%', padding: '11px 15px',
                 borderRadius: isUser ? '18px 18px 4px 18px' : '18px 18px 18px 4px',
                 background: isUser ? '#4B230A' : isSystem ? '#fffbeb' : '#fff',
-                color: isUser ? '#fff' : isSystem ? '#92400e' : '#0f172a',
+                color: isUser ? '#fff' : isSystem ? '#92400e' : '#0b1c30',
                 fontSize: 15, lineHeight: 1.6,
-                border: isSystem ? '1px solid #fde68a' : isUser ? 'none' : '1px solid #e2e8f0',
+                border: isSystem ? '1px solid #fde68a' : isUser ? 'none' : '1px solid #f0e0d0',
               }}>
                 {(!isUser && !isSystem)
                   ? <AnswerContent content={msg.content} showDisclaimer={!isCurated && baseSource !== 'faq'} />
@@ -185,21 +185,21 @@ export default function TestAI() {
 
 const s = {
   page:           { height: '100dvh', display: 'flex', flexDirection: 'column', background: '#fdf8f5', fontFamily: "'Noto Sans', sans-serif" },
-  header:         { display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', background: '#fff', borderBottom: '1px solid #e2e8f0', position: 'sticky', top: 0, zIndex: 10 },
+  header:         { display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', background: '#fff', borderBottom: '1px solid #f0e0d0', position: 'sticky', top: 0, zIndex: 10 },
   headerIcon:     { width: 34, height: 34, borderRadius: 10, background: '#fdf6f0', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  headerTitle:    { flex: 1, fontSize: 17, fontWeight: 700, color: '#0f172a' },
-  queueBtn:       { display: 'flex', alignItems: 'center', gap: 5, padding: '7px 12px', borderRadius: 8, border: '1px solid #e2e8f0', background: '#fff', color: '#64748b', fontSize: 13, cursor: 'pointer', fontWeight: 500, flexShrink: 0 },
+  headerTitle:    { flex: 1, fontSize: 17, fontWeight: 700, color: '#0b1c30' },
+  queueBtn:       { display: 'flex', alignItems: 'center', gap: 5, padding: '7px 12px', borderRadius: 8, border: '1px solid #f0e0d0', background: '#fff', color: '#7a6358', fontSize: 13, cursor: 'pointer', fontWeight: 500, flexShrink: 0 },
   chatArea:       { flex: 1, overflowY: 'auto', padding: '16px' },
   emptyState:     { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, paddingTop: 24, maxWidth: 480, margin: '0 auto' },
   emptyIcon:      { width: 60, height: 60, borderRadius: 18, background: '#4B230A', display: 'flex', alignItems: 'center', justifyContent: 'center' },
-  emptyText:      { fontSize: 15, color: '#64748b', textAlign: 'center', margin: 0 },
+  emptyText:      { fontSize: 15, color: '#7a6358', textAlign: 'center', margin: 0 },
   suggestions:    { display: 'flex', flexDirection: 'column', gap: 8, width: '100%' },
-  suggestionBtn:  { padding: '10px 14px', background: '#fff', border: '1px solid #e2e8f0', borderRadius: 10, fontSize: 14, color: '#0f172a', cursor: 'pointer', textAlign: 'left', lineHeight: 1.4 },
-  typingIndicator:{ display: 'flex', gap: 5, alignItems: 'center', padding: '10px 14px', background: '#fff', borderRadius: '18px 18px 18px 4px', width: 'fit-content', border: '1px solid #e2e8f0' },
+  suggestionBtn:  { padding: '10px 14px', background: '#fff', border: '1px solid #f0e0d0', borderRadius: 10, fontSize: 14, color: '#0b1c30', cursor: 'pointer', textAlign: 'left', lineHeight: 1.4 },
+  typingIndicator:{ display: 'flex', gap: 5, alignItems: 'center', padding: '10px 14px', background: '#fff', borderRadius: '18px 18px 18px 4px', width: 'fit-content', border: '1px solid #f0e0d0' },
   typingDot:      { width: 7, height: 7, borderRadius: '50%', background: '#4B230A', display: 'inline-block', animation: 'blink 1.4s infinite' },
   goQueueBtn:     { fontSize: 13, color: '#4B230A', background: 'none', border: '1px solid #f5d5b0', borderRadius: 8, padding: '5px 12px', cursor: 'pointer', fontWeight: 600 },
-  inputBar:       { padding: '10px 16px', paddingBottom: 'max(10px, env(safe-area-inset-bottom))', background: '#fff', borderTop: '1px solid #e2e8f0', position: 'sticky', bottom: 0 },
+  inputBar:       { padding: '10px 16px', paddingBottom: 'max(10px, env(safe-area-inset-bottom))', background: '#fff', borderTop: '1px solid #f0e0d0', position: 'sticky', bottom: 0 },
   inputRow:       { display: 'flex', gap: 8, alignItems: 'flex-end' },
-  textarea:       { flex: 1, padding: '11px 13px', fontSize: 15, borderRadius: 12, border: '1.5px solid #e2e8f0', resize: 'none', outline: 'none', background: '#fdf8f5', color: '#0f172a', lineHeight: 1.5, maxHeight: 120 },
+  textarea:       { flex: 1, padding: '11px 13px', fontSize: 15, borderRadius: 12, border: '1.5px solid #f0e0d0', resize: 'none', outline: 'none', background: '#fdf8f5', color: '#0b1c30', lineHeight: 1.5, maxHeight: 120 },
   sendBtn:        { width: 48, height: 48, borderRadius: '50%', border: 'none', background: '#4B230A', cursor: 'pointer', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' },
 }

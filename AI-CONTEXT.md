@@ -54,6 +54,14 @@ Hiện dùng **`@google/genai` ^2.10.0** (SDK hợp nhất MỚI của Google), 
 
 ## 4. Trạng thái hiện tại của codebase
 
+### Đợt UI/UX màn nông dân (2026-11-28, Claude)
+Chi tiết Q1–Q10 trong IMPROVEMENTS.md. Đo bằng Playwright ở khổ 360px (API giả lập) trước/sau. Gotcha:
+- **Quy tắc thiết kế mới ghi ở CLAUDE.md mục Thương hiệu**: chữ ≥ 14px, vùng bấm ≥ 44px, tương phản ≥ 4.5:1, dùng token màu (`bg-brand`, `text-muted`…) — bảng token cũ (65 token mẫu Material) KHÔNG ai dùng nên đã thay bằng 15 token thật.
+- **Trang tự viết mới**: bọc `max-w-[480px] mx-auto` (CSS đã ép width 100%), hoặc inline style thì nhớ `width: '100%'`. Thiếu là trang co/tràn (lỗi ChatMain 378px trên máy 360px).
+- **Toast hiện ở ĐẦU màn** (trước ở góc dưới che ô nhập chat).
+- **Chụp/đo UI trên máy này**: chạy dev server từ Git Bash phải `MSYS_NO_PATHCONV=1 VITE_API_URL=/api/v1 npx vite …` — không có `MSYS_NO_PATHCONV` thì Git Bash đổi `/api/v1` thành đường dẫn Windows, mọi API giả lập hỏng.
+- **Test frontend (vitest) cũng dính lỗi ổ đĩa chữ thường** như backend: shell mở ở `c:\…` → "Cannot read properties of undefined (reading 'config')". Chạy từ đường dẫn `C:\…` (PowerShell `Set-Location 'C:\Users\…\frontend'`).
+
 ### Rà trạng thái + ghi bù đợt 11-21/22 (2026-11-28, Claude)
 Chi tiết trong IMPROVEMENTS.md mục "Đợt 2026-11-21 → 11-28". Tóm tắt:
 - **Mọi migration trong repo ĐÃ ÁP trên prod** (verify chỉ đọc qua PostgREST), kể cả `20261025000000` + `20261113000000` mà các mục cũ bên dưới ghi "user còn nợ". Đừng nhắc user áp lại.

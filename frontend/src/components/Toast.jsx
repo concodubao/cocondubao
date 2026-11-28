@@ -36,7 +36,6 @@ function ToastItem({ id, type = 'info', msg, duration = 3500 }) {
       padding: '12px 16px',
       boxShadow: '0 4px 16px rgba(0,0,0,0.10)',
       animation: 'toastIn 0.28s cubic-bezier(0.32,0.72,0,1) both',
-      maxWidth: 340,
       width: '100%',
       cursor: 'pointer',
       userSelect: 'none',
@@ -46,7 +45,7 @@ function ToastItem({ id, type = 'info', msg, duration = 3500 }) {
         width: 8, height: 8, borderRadius: '50%',
         background: cfg.dot, flexShrink: 0, marginTop: 4,
       }} />
-      <p style={{ fontSize: 14, color: cfg.color, margin: 0, lineHeight: 1.5, flex: 1, fontWeight: 500 }}>
+      <p style={{ fontSize: 15, color: cfg.color, margin: 0, lineHeight: 1.5, flex: 1, fontWeight: 500 }}>
         {msg}
       </p>
     </div>
@@ -59,14 +58,15 @@ export default function ToastContainer() {
 
   return (
     <div style={{
-      position: 'fixed', bottom: 'max(20px, env(safe-area-inset-bottom))',
-      right: 16, zIndex: 9999,
+      // Đầu màn, giữa: toast ở góc dưới che mất ô nhập + nút "Gửi lại" của màn chat.
+      position: 'fixed', top: 'max(12px, env(safe-area-inset-top))',
+      left: 16, right: 16, zIndex: 9999,
       display: 'flex', flexDirection: 'column', gap: 8,
-      alignItems: 'flex-end',
+      alignItems: 'center',
       pointerEvents: 'none',
     }}>
       {toasts.map(t => (
-        <div key={t.id} style={{ pointerEvents: 'auto' }}>
+        <div key={t.id} style={{ pointerEvents: 'auto', width: '100%', maxWidth: 420 }}>
           <ToastItem {...t} />
         </div>
       ))}

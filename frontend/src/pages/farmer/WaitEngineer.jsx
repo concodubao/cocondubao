@@ -82,17 +82,17 @@ export default function WaitEngineer() {
 }
 
 const styles = {
-  page:        { height: '100dvh', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', background: '#fdf8f5', padding: '56px 24px', paddingBottom: 'max(56px, env(safe-area-inset-bottom))', fontFamily: "'Noto Sans', sans-serif", maxWidth: 480, margin: '0 auto', boxSizing: 'border-box' },
+  page:        { height: '100dvh', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', background: '#fdf8f5', padding: '56px 24px', paddingBottom: 'max(56px, env(safe-area-inset-bottom))', fontFamily: "'Noto Sans', sans-serif", width: '100%', maxWidth: 480, margin: '0 auto', boxSizing: 'border-box' },
   topSection:  { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, textAlign: 'center' },
   iconWrap:    { width: 96, height: 96, borderRadius: 28, background: '#fdf6f0', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid #f5d5b0', boxShadow: '0 4px 20px rgba(22,163,74,0.12)' },
-  title:       { fontSize: 26, fontWeight: 800, color: '#0f172a', margin: 0 },
-  desc:        { fontSize: 16, color: '#64748b', lineHeight: 1.75, margin: 0, whiteSpace: 'pre-line' },
-  card:        { background: '#fff', border: '1px solid #e2e8f0', borderRadius: 18, padding: '20px 20px', display: 'flex', flexDirection: 'column', gap: 0 },
+  title:       { fontSize: 26, fontWeight: 800, color: '#0b1c30', margin: 0 },
+  desc:        { fontSize: 16, color: '#7a6358', lineHeight: 1.75, margin: 0, whiteSpace: 'pre-line' },
+  card:        { background: '#fff', border: '1px solid #f0e0d0', borderRadius: 18, padding: '20px 20px', display: 'flex', flexDirection: 'column', gap: 0 },
   cardRow:     { display: 'flex', gap: 14, alignItems: 'center', padding: '4px 0' },
   cardIconWrap:{ width: 40, height: 40, borderRadius: 12, background: '#fdf6f0', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   cardText:    { fontSize: 15, color: '#374151', lineHeight: 1.55 },
-  divider:     { height: 1, background: '#f1f5f9', margin: '12px 0' },
+  divider:     { height: 1, background: '#f5ece4', margin: '12px 0' },
   buttons:     { display: 'flex', flexDirection: 'column', gap: 12 },
   btnAsk:      { width: '100%', padding: '16px', fontSize: 17, fontWeight: 700, background: '#4B230A', color: '#fff', border: 'none', borderRadius: 14, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  btnHome:     { width: '100%', padding: '15px', fontSize: 16, background: '#fff', color: '#64748b', border: '1px solid #e2e8f0', borderRadius: 14, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  btnHome:     { width: '100%', padding: '15px', fontSize: 16, background: '#fff', color: '#7a6358', border: '1px solid #f0e0d0', borderRadius: 14, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 },
 }

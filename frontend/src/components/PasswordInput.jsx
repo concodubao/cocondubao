@@ -12,7 +12,7 @@ export default function PasswordInput({ className = '', ...props }) {
         onClick={() => setShow(s => !s)}
         tabIndex={-1}
         aria-label={show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#7a6358] flex items-center"
+        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted flex items-center"
       >
         <span className="material-symbols-outlined text-[20px]">
           {show ? 'visibility_off' : 'visibility'}

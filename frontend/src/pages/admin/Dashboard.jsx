@@ -21,7 +21,7 @@ function BarChart({ data }) {
         return (
           <g key={d.date}>
             <rect x={x} y={y} width={barW} height={barH} rx="3" fill="#4B230A" fillOpacity="0.7" />
-            <text x={x + barW / 2} y={H + 14} textAnchor="middle" fontSize="9" fill="#64748b">{d.date}</text>
+            <text x={x + barW / 2} y={H + 14} textAnchor="middle" fontSize="9" fill="#7a6358">{d.date}</text>
             {d.count > 0 && <text x={x + barW / 2} y={y - 3} textAnchor="middle" fontSize="10" fill="#4B230A" fontWeight="600">{d.count}</text>}
           </g>
         )
@@ -30,7 +30,7 @@ function BarChart({ data }) {
   )
 }
 
-function StatCard({ label, value, sub, color = '#0f172a', onClick }) {
+function StatCard({ label, value, sub, color = '#0b1c30', onClick }) {
   return (
     <div onClick={onClick} style={{ ...s.statCard, cursor: onClick ? 'pointer' : 'default' }}>
       <span style={{ fontSize: 24, fontWeight: 700, color }}>{value ?? '–'}</span>
@@ -103,7 +103,7 @@ function QueueSection({ navigate, currentUserId }) {
       </div>
 
       {all.length === 0 ? (
-        <p style={{ fontSize: 14, color: '#64748b', textAlign: 'center', padding: '12px 0', margin: 0 }}>
+        <p style={{ fontSize: 14, color: '#7a6358', textAlign: 'center', padding: '12px 0', margin: 0 }}>
           Không có câu hỏi nào đang chờ
         </p>
       ) : (
@@ -119,13 +119,13 @@ function QueueSection({ navigate, currentUserId }) {
               <div key={item.id} style={s.queueRow}>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 3 }}>
-                    <span style={{ fontSize: 13, fontWeight: 600, color: '#0f172a' }}>{farmer?.name || 'Nông dân'}</span>
+                    <span style={{ fontSize: 13, fontWeight: 600, color: '#0b1c30' }}>{farmer?.name || 'Nông dân'}</span>
                     <WaitBadge minutes={item.waitMinutes} />
                     {item.status === 'in_progress' && (
                       <span style={{ fontSize: 11, color: '#00628d', fontWeight: 600 }}>· {handlerLabel} đang xử lý</span>
                     )}
                   </div>
-                  <p style={{ fontSize: 13, color: '#475569', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <p style={{ fontSize: 13, color: '#6b4c3b', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {msg?.content || '—'}
                   </p>
                 </div>
@@ -166,7 +166,7 @@ function KnowledgeGapsSection({ navigate }) {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {gaps.map((g, i) => (
           <div key={i} style={s.gapRow}>
-            <p style={{ fontSize: 13, color: '#475569', margin: 0, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            <p style={{ fontSize: 13, color: '#6b4c3b', margin: 0, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {g.question}
             </p>
             <span style={{ flexShrink: 0, fontSize: 11, fontWeight: 700, color: '#ef4444', background: '#fef2f2', padding: '2px 8px', borderRadius: 99 }}>
@@ -199,19 +199,19 @@ export default function Dashboard() {
 
       <main style={s.main}>
         {isLoading ? (
-          <p style={{ textAlign: 'center', color: '#64748b', padding: 32 }}>Đang tải...</p>
+          <p style={{ textAlign: 'center', color: '#7a6358', padding: 32 }}>Đang tải...</p>
         ) : (
           <>
             <div style={s.grid4}>
               <StatCard label="Người dùng" value={data?.totalUsers}   onClick={() => navigate('/admin/users')} />
               <StatCard label="Phiên chat" value={data?.totalSessions} />
-              <StatCard label="Chờ KS"    value={data?.pendingQueue}  color={data?.pendingQueue > 5 ? '#ef4444' : '#0f172a'} onClick={() => navigate('/engineer/queue')} />
-              <StatCard label="Lỗi AI"    value={data?.errorReports}  color={data?.errorReports > 10 ? '#f59e0b' : '#0f172a'} onClick={() => navigate('/admin/ai-errors')} />
+              <StatCard label="Chờ KS"    value={data?.pendingQueue}  color={data?.pendingQueue > 5 ? '#ef4444' : '#0b1c30'} onClick={() => navigate('/engineer/queue')} />
+              <StatCard label="Lỗi AI"    value={data?.errorReports}  color={data?.errorReports > 10 ? '#f59e0b' : '#0b1c30'} onClick={() => navigate('/admin/ai-errors')} />
             </div>
 
             <div style={s.grid2}>
               <StatCard label="Chờ quá hạn 24h" value={data?.overdueQueue ?? 0}
-                color={(data?.overdueQueue || 0) > 0 ? '#ef4444' : '#0f172a'}
+                color={(data?.overdueQueue || 0) > 0 ? '#ef4444' : '#0b1c30'}
                 onClick={() => navigate('/engineer/queue')} />
               <StatCard label="Phản hồi TB (kỹ sư)"
                 value={data?.avgResponseHours != null ? `${data.avgResponseHours}h` : '–'}
@@ -246,11 +246,11 @@ export default function Dashboard() {
                     const max = data.topCrops[0].count || 1
                     return (
                       <div key={c.crop} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <span style={{ fontSize: 13, color: '#475569', width: 92, flexShrink: 0 }}>{c.label}</span>
-                        <div style={{ flex: 1, height: 8, background: '#f1f5f9', borderRadius: 99, overflow: 'hidden' }}>
+                        <span style={{ fontSize: 13, color: '#6b4c3b', width: 92, flexShrink: 0 }}>{c.label}</span>
+                        <div style={{ flex: 1, height: 8, background: '#f5ece4', borderRadius: 99, overflow: 'hidden' }}>
                           <div style={{ height: '100%', width: `${Math.round(c.count / max * 100)}%`, background: '#4B230A', borderRadius: 99 }} />
                         </div>
-                        <span style={{ fontSize: 13, fontWeight: 700, color: '#0f172a', width: 32, textAlign: 'right' }}>{c.count}</span>
+                        <span style={{ fontSize: 13, fontWeight: 700, color: '#0b1c30', width: 32, textAlign: 'right' }}>{c.count}</span>
                       </div>
                     )
                   })}
@@ -297,25 +297,25 @@ export default function Dashboard() {
 
 const s = {
   page:      { minHeight: '100dvh', display: 'flex', flexDirection: 'column', background: '#fdf8f5', fontFamily: "'Noto Sans', sans-serif", maxWidth: 1000, margin: '0 auto', width: '100%' },
-  header:    { display: 'flex', alignItems: 'center', gap: 8, padding: '12px 16px', background: '#fff', borderBottom: '1px solid #f1f5f9', position: 'sticky', top: 0, zIndex: 10, boxShadow: '0 1px 6px rgba(0,0,0,0.04)' },
-  iconBtn:   { width: 40, height: 40, background: 'none', border: 'none', cursor: 'pointer', color: '#64748b', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
+  header:    { display: 'flex', alignItems: 'center', gap: 8, padding: '12px 16px', background: '#fff', borderBottom: '1px solid #f5ece4', position: 'sticky', top: 0, zIndex: 10, boxShadow: '0 1px 6px rgba(0,0,0,0.04)' },
+  iconBtn:   { width: 40, height: 40, background: 'none', border: 'none', cursor: 'pointer', color: '#7a6358', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
   title:     { flex: 1, fontSize: 18, fontWeight: 800, color: '#0b1c30', margin: 0 },
   // Desktop: card tự xếp 2 cột (auto-fit); hàng chỉ số & nút thao tác trải full
   main:      { flex: 1, padding: '14px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: 12, alignContent: 'start' },
   grid4:     { gridColumn: '1 / -1', display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 8 },
   grid2:     { gridColumn: '1 / -1', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 10 },
-  statCard:  { background: '#fff', border: '1px solid #e2e8f0', borderRadius: 10, padding: '12px 8px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 },
-  statLabel: { fontSize: 11, color: '#64748b', textAlign: 'center' },
-  statSub:   { fontSize: 10, color: '#94a3b8' },
-  card:      { background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10 },
+  statCard:  { background: '#fff', border: '1px solid #f0e0d0', borderRadius: 10, padding: '12px 8px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 },
+  statLabel: { fontSize: 11, color: '#7a6358', textAlign: 'center' },
+  statSub:   { fontSize: 10, color: '#85695c' },
+  card:      { background: '#fff', border: '1px solid #f0e0d0', borderRadius: 12, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10 },
   cardHead:  { display: 'flex', justifyContent: 'space-between', alignItems: 'center' },
-  cardTitle: { fontSize: 14, fontWeight: 700, color: '#0f172a', margin: 0 },
-  cardSub:   { fontSize: 12, color: '#64748b', margin: 0 },
-  progressBg:{ height: 6, background: '#e2e8f0', borderRadius: 99, overflow: 'hidden' },
-  actionBtn:    { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: '16px', background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, cursor: 'pointer', fontSize: 14, fontWeight: 600, color: '#0f172a' },
+  cardTitle: { fontSize: 14, fontWeight: 700, color: '#0b1c30', margin: 0 },
+  cardSub:   { fontSize: 12, color: '#7a6358', margin: 0 },
+  progressBg:{ height: 6, background: '#f0e0d0', borderRadius: 99, overflow: 'hidden' },
+  actionBtn:    { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: '16px', background: '#fff', border: '1px solid #f0e0d0', borderRadius: 12, cursor: 'pointer', fontSize: 14, fontWeight: 600, color: '#0b1c30' },
   viewAllBtn:   { display: 'inline-flex', alignItems: 'center', gap: 2, fontSize: 12, color: '#4B230A', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, padding: 0 },
-  queueRow:     { display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', background: '#fdf8f5', borderRadius: 10, border: '1px solid #e2e8f0' },
-  gapRow:       { display: 'flex', alignItems: 'center', gap: 8, padding: '9px 12px', background: '#fdf8f5', borderRadius: 10, border: '1px solid #e2e8f0' },
+  queueRow:     { display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', background: '#fdf8f5', borderRadius: 10, border: '1px solid #f0e0d0' },
+  gapRow:       { display: 'flex', alignItems: 'center', gap: 8, padding: '9px 12px', background: '#fdf8f5', borderRadius: 10, border: '1px solid #f0e0d0' },
   takeBtn:      { flexShrink: 0, padding: '6px 14px', background: '#4B230A', color: '#fff', border: 'none', borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: 'pointer' },
-  processingTag:{ flexShrink: 0, padding: '5px 10px', background: '#f1f5f9', color: '#64748b', borderRadius: 8, fontSize: 12, fontWeight: 500 },
+  processingTag:{ flexShrink: 0, padding: '5px 10px', background: '#f5ece4', color: '#7a6358', borderRadius: 8, fontSize: 12, fontWeight: 500 },
 }

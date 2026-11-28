@@ -32,30 +32,33 @@ export default function BottomNav({ unreadCount = 0 }) {
           <button
             key={tab.path}
             onClick={() => navigate(tab.path)}
-            className={`flex flex-col items-center justify-center gap-1 px-3 py-2 rounded-xl transition-all
+            // flex-1: 5 tab chia đều chiều ngang (trước đây co theo chữ → nhãn xuống 2 dòng).
+            className={`flex-1 min-w-0 min-h-[56px] flex flex-col items-center justify-center gap-0.5 px-0.5 py-1.5 rounded-xl transition-all
               ${active
-                ? 'bg-[#fdf6f0] text-[#4B230A]'
-                : 'text-[#7a6358] hover:bg-[#fdf8f5]'
+                ? 'bg-surface-tint text-brand'
+                : 'text-muted-strong hover:bg-surface'
               }`}
-            style={{ minWidth: 56 }}
             aria-label={tab.label}
             aria-current={active ? 'page' : undefined}
           >
             <div className="relative">
               <span
-                className="material-symbols-outlined text-[23px]"
+                className="material-symbols-outlined text-[26px]"
                 style={active ? { fontVariationSettings: "'FILL' 1, 'wght' 400" } : {}}
               >
                 {tab.icon}
               </span>
               {tab.icon === 'notifications' && unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 bg-[#EF4444] rounded-full
-                                 flex items-center justify-center text-[10px] font-bold text-white">
+                <span className="absolute -top-1 -right-2 min-w-[18px] h-[18px] px-1 bg-[#d32f2f] rounded-full
+                                 flex items-center justify-center text-[12px] font-bold text-white">
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
               )}
             </div>
-            <span className="text-[10px] font-semibold tracking-wide">{tab.label}</span>
+            {/* 12px là ngoại lệ có chủ ý (dưới mức sàn 14px): 5 nhãn phải nằm 1 dòng, không
+                dính nhau trên máy 360px (13px thì "Trò chuyện" chạm tab kế); icon 26px đã
+                mang nghĩa chính. */}
+            <span className={`max-w-full text-[12px] leading-tight whitespace-nowrap ${active ? 'font-bold' : 'font-semibold'}`}>{tab.label}</span>
           </button>
         )
       })}

@@ -49,7 +49,7 @@ export default function Reports() {
 
         {!isLoading && reports.length === 0 && (
           <div style={s.empty}>
-            <Flag size={32} color="#94a3b8" strokeWidth={1.5} />
+            <Flag size={32} color="#85695c" strokeWidth={1.5} />
             <p style={{ margin: 0 }}>Không có báo cáo nào đang chờ xử lý.</p>
           </div>
         )}
@@ -62,7 +62,7 @@ export default function Reports() {
             </div>
 
             {it.deleted ? (
-              <p style={{ ...s.content, fontStyle: 'italic', color: '#94a3b8' }}>
+              <p style={{ ...s.content, fontStyle: 'italic', color: '#85695c' }}>
                 (Nội dung đã bị xóa)
               </p>
             ) : (
@@ -103,22 +103,22 @@ export default function Reports() {
 
 const s = {
   page:       { minHeight: '100dvh', display: 'flex', flexDirection: 'column', background: '#fdf8f5', fontFamily: "'Noto Sans', sans-serif", maxWidth: 720, margin: '0 auto' },
-  header:     { display: 'flex', alignItems: 'center', gap: 8, padding: '12px 14px', background: '#fff', borderBottom: '1px solid #e2e8f0', position: 'sticky', top: 0, zIndex: 10 },
-  iconBtn:    { width: 40, height: 40, background: 'none', border: 'none', cursor: 'pointer', color: '#64748b', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
-  title:      { fontSize: 18, fontWeight: 700, color: '#0f172a', margin: 0 },
+  header:     { display: 'flex', alignItems: 'center', gap: 8, padding: '12px 14px', background: '#fff', borderBottom: '1px solid #f0e0d0', position: 'sticky', top: 0, zIndex: 10 },
+  iconBtn:    { width: 40, height: 40, background: 'none', border: 'none', cursor: 'pointer', color: '#7a6358', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
+  title:      { fontSize: 18, fontWeight: 700, color: '#0b1c30', margin: 0 },
   main:       { flex: 1, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 },
-  muted:      { fontSize: 14, color: '#64748b' },
-  empty:      { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: '48px 16px', color: '#64748b', fontSize: 14 },
-  card:       { background: '#fff', border: '1px solid #e2e8f0', borderRadius: 14, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 },
+  muted:      { fontSize: 14, color: '#7a6358' },
+  empty:      { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: '48px 16px', color: '#7a6358', fontSize: 14 },
+  card:       { background: '#fff', border: '1px solid #f0e0d0', borderRadius: 14, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 },
   cardTop:    { display: 'flex', alignItems: 'center', gap: 8 },
   typeBadge:  { fontSize: 12, fontWeight: 600, color: '#4a3328', background: '#fdf6f0', borderRadius: 99, padding: '3px 10px' },
   countBadge: { fontSize: 12, fontWeight: 700, color: '#b91c1c', background: '#fef2f2', borderRadius: 99, padding: '3px 10px' },
-  content:    { fontSize: 15, color: '#0f172a', margin: 0, lineHeight: 1.5, whiteSpace: 'pre-wrap' },
-  author:     { fontSize: 13, color: '#64748b', margin: 0 },
+  content:    { fontSize: 15, color: '#0b1c30', margin: 0, lineHeight: 1.5, whiteSpace: 'pre-wrap' },
+  author:     { fontSize: 13, color: '#7a6358', margin: 0 },
   reasons:    { display: 'flex', flexWrap: 'wrap', gap: 6 },
   reasonChip: { fontSize: 12, color: '#92400e', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 8, padding: '3px 8px' },
   actions:    { display: 'flex', flexWrap: 'wrap', gap: 8, paddingTop: 4 },
-  btnView:    { display: 'flex', alignItems: 'center', gap: 5, fontSize: 13, fontWeight: 600, color: '#0f172a', background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8, padding: '8px 12px', cursor: 'pointer' },
+  btnView:    { display: 'flex', alignItems: 'center', gap: 5, fontSize: 13, fontWeight: 600, color: '#0b1c30', background: '#fff', border: '1px solid #f0e0d0', borderRadius: 8, padding: '8px 12px', cursor: 'pointer' },
   btnDelete:  { display: 'flex', alignItems: 'center', gap: 5, fontSize: 13, fontWeight: 700, color: '#fff', background: '#dc2626', border: 'none', borderRadius: 8, padding: '8px 12px', cursor: 'pointer' },
   btnDismiss: { display: 'flex', alignItems: 'center', gap: 5, fontSize: 13, fontWeight: 600, color: '#4B230A', background: '#fdf6f0', border: '1px solid #f5d5b0', borderRadius: 8, padding: '8px 12px', cursor: 'pointer' },
 }
